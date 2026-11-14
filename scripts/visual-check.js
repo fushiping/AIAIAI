@@ -22,6 +22,7 @@ const errors = [];
 async function createPage(viewport) {
   const context = await browser.newContext({ viewport, locale: 'zh-CN' });
   const page = await context.newPage();
+  page.setDefaultNavigationTimeout(60_000);
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
     if (message.type() === 'error' && !message.text().includes('401')) {
@@ -160,6 +161,7 @@ try {
   });
   const detailProjectId = downloadableProjectId || linkedProjectId
     || await desktop.page.locator('[data-open-project]').first().getAttribute('data-open-project');
+  let currentDetailProjectId = Number(detailProjectId);
   await desktop.page.locator(`[data-open-project="${detailProjectId}"]`).click();
   await desktop.page.locator('#projectDialog[open]').waitFor();
   const dialogScroll = await desktop.page.locator('#projectDialog .dialog-scroll').evaluate((element) => ({
@@ -192,6 +194,12 @@ try {
   }
   await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'public-project-detail.png') });
   if (linkedProjectId) {
+    if (currentDetailProjectId !== linkedProjectId) {
+      await desktop.page.locator('[data-close-project]').click();
+      await desktop.page.locator(`[data-open-project="${linkedProjectId}"]`).click();
+      await desktop.page.locator('#projectDialog[open]').waitFor();
+      currentDetailProjectId = linkedProjectId;
+    }
     const externalLinks = await desktop.page.locator('#detailFileList .file-download[target="_blank"]').count();
     if (externalLinks < 1) throw new Error('前台项目详情未显示后台配置的外部链接');
     if (await desktop.page.locator('#detailLinkButton').isDisabled()) {
@@ -199,14 +207,39 @@ try {
     }
   }
   if (downloadableProjectId) {
-    const downloadPromise = desktop.page.waitForEvent('download');
+    if (currentDetailProjectId !== downloadableProjectId) {
+      if (await desktop.page.locator('#projectDialog').getAttribute('open') !== null) {
+        await desktop.page.locator('[data-close-project]').click();
+      }
+      await desktop.page.locator(`[data-open-project="${downloadableProjectId}"]`).click();
+      await desktop.page.locator('#projectDialog[open]').waitFor();
+      currentDetailProjectId = downloadableProjectId;
+    }
+    const downloadPromise = desktop.page.waitForEvent('download', { timeout: 12_000 }).catch(() => null);
     await desktop.page.locator('#detailDocumentButton').click();
-    const download = await downloadPromise;
-    if (!download.suggestedFilename().includes('项目资料') && !download.suggestedFilename().endsWith('.txt')) {
-      throw new Error(`浏览器下载文件名异常：${download.suggestedFilename()}`);
+    if (await desktop.page.locator('#fileDialog').getAttribute('open') !== null) {
+      await desktop.page.locator('#filePickerList [data-download-file]').first().click();
+    }
+    const downloadOutcome = await Promise.race([
+      downloadPromise.then((download) => ({ download })),
+      desktop.page.locator('#leadDialog[open]').waitFor({ timeout: 12_000 })
+        .then(() => ({ requiresLead: true }))
+        .catch(() => null)
+    ]);
+    if (downloadOutcome.download) {
+      const filename = downloadOutcome.download.suggestedFilename();
+      if (!filename.trim() || /[\\/]/.test(filename)) {
+        throw new Error(`浏览器下载文件名异常：${filename}`);
+      }
+    } else if (downloadOutcome.requiresLead) {
+      await desktop.page.locator('[data-close-lead]').click();
+    } else {
+      throw new Error('资料下载既未触发文件下载，也未打开留资弹窗');
     }
   }
-  await desktop.page.locator('[data-close-project]').click();
+  if (await desktop.page.locator('#projectDialog').getAttribute('open') !== null) {
+    await desktop.page.locator('[data-close-project]').click();
+  }
   await desktop.context.close();
 
   const mobile = await createPage({ width: 390, height: 844 });

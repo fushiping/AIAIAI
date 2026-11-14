@@ -453,10 +453,12 @@ function renderProjects() {
     const tags = (project.tags || []).slice(0, 3).map((tag) => `<span>${escapeHtml(tag)}</span>`).join('');
     return `
       <article class="project-card" data-project-card="${project.id}" style="--card-order:${index}">
-        <div class="card-cover">
-          <img src="${escapeHtml(project.cardImageData || safeCover(project.coverCardUrl || project.coverUrl))}" alt="${escapeHtml(project.name)} 项目封面" width="720" height="405" loading="${index < 2 ? 'eager' : 'lazy'}" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async">
+        <div class="card-topline">
           <span class="card-category">${escapeHtml(project.categoryName)}</span>
           <span class="card-index">${escapeHtml(uiText('projects.cardPrefix'))} / ${String(index + 1).padStart(2, '0')}</span>
+        </div>
+        <div class="card-cover">
+          <img src="${escapeHtml(project.cardImageData || safeCover(project.coverCardUrl || project.coverUrl))}" alt="${escapeHtml(project.name)} 项目封面" width="720" height="405" loading="${index < 2 ? 'eager' : 'lazy'}" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async">
         </div>
         <div class="card-body">
           <h3>${escapeHtml(project.name)}</h3>
