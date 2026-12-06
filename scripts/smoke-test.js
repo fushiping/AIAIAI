@@ -210,11 +210,13 @@ try {
       categoryId,
       coverUrl: cover.data.url,
       sortWeight: 999,
+      viewCount: 7,
       published: true
     }
   });
   projectId = project.data.id;
   assert.equal(project.data.published, true);
+  assert.equal(project.data.viewCount, 7);
   pass('项目新增并关联自定义分类与封面');
 
   const fileForm = new FormData();
@@ -290,7 +292,21 @@ try {
   assert.equal(publicDetail.data.files[0].displayName, '替换后的验收资料.txt');
   assert.equal(publicDetail.data.links.length, 1);
   assert.equal(publicDetail.data.links[0].displayName, '项目在线演示入口');
+  assert.equal(publicDetail.data.viewCount, 7);
   pass('访客项目详情返回后台最新内容与文件');
+
+  await publicClient.json('/api/public/track', {
+    method: 'POST',
+    json: { type: 'project_view', projectId, path: `/#project-${projectId}` }
+  });
+  const viewedProject = await publicClient.json(`/api/public/projects/${projectId}`);
+  assert.equal(viewedProject.data.viewCount, 8);
+  const correctedProject = await admin.json(`/api/admin/projects/${projectId}`, {
+    method: 'PATCH',
+    json: { viewCount: 42 }
+  });
+  assert.equal(correctedProject.data.viewCount, 42);
+  pass('项目浏览量累计与后台校准');
 
   const projectOptions = await admin.json('/api/admin/project-options');
   assert.ok(projectOptions.data.length >= 2);

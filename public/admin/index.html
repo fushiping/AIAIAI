@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>运营管理｜傅先生AI项目VIP</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="admin.min.css?v=20261206-sage4">
+  <link rel="stylesheet" href="admin.min.css?v=20261206-views1">
 </head>
 <body>
   <div class="page-loader" id="pageLoader" aria-label="正在载入">
@@ -207,7 +207,7 @@
             <span>一句话简介 <b>*</b></span>
             <input type="text" name="slogan" maxlength="240" placeholder="用一句话说清楚项目价值" required>
           </label>
-          <div class="form-grid three">
+          <div class="form-grid four">
             <label class="admin-field">
               <span>项目标签 <b>*</b></span>
               <input type="text" name="tags" placeholder="用逗号分隔，至少 2 个">
@@ -217,6 +217,11 @@
               <span>排序权重</span>
               <input type="number" name="sortWeight" value="0" min="-99999" max="99999" step="1">
               <small>数值越大，排序越靠前</small>
+            </label>
+            <label class="admin-field">
+              <span>累计浏览量</span>
+              <input type="number" name="viewCount" value="0" min="0" max="999999999" step="1">
+              <small>可校准历史数据，访客每次查看详情后自动加 1</small>
             </label>
             <label class="switch-field">
               <span>前台展示状态</span>
@@ -597,6 +602,6 @@
   </dialog>
 
   <div class="admin-toast-region" id="adminToastRegion" aria-live="polite" aria-atomic="true"></div>
-  <script type="module" src="admin.bundle.js?v=20261206-sage4"></script>
+  <script type="module" src="admin.bundle.js?v=20261206-views1"></script>
 </body>
 </html>

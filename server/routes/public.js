@@ -5,7 +5,8 @@ import {
   getSettings,
   nowIso,
   one,
-  run
+  run,
+  transaction
 } from '../db.js';
 import {
   clientIp,
@@ -111,16 +112,19 @@ router.post('/track', publicWriteLimiter, (req, res, next) => {
       : null;
     const uiText = mergeUiText(getSettings().uiText);
     if (!project) return next(new ApiError(404, 'PROJECT_NOT_FOUND', uiText['errors.projectUnavailable']));
-    run(`
-      INSERT INTO analytics_events (event_type, project_id, ip_hash, user_agent, path, created_at)
-      VALUES ('project_view', ?, ?, ?, ?, ?)
-    `, [
-      projectId,
-      ipHash(req),
-      cleanString(req.get('user-agent'), 300),
-      cleanString(req.body?.path || '', 200),
-      timestamp
-    ]);
+    transaction(() => {
+      run(`
+        INSERT INTO analytics_events (event_type, project_id, ip_hash, user_agent, path, created_at)
+        VALUES ('project_view', ?, ?, ?, ?, ?)
+      `, [
+        projectId,
+        ipHash(req),
+        cleanString(req.get('user-agent'), 300),
+        cleanString(req.body?.path || '', 200),
+        timestamp
+      ]);
+      run('UPDATE projects SET view_count = view_count + 1 WHERE id = ?', [projectId]);
+    });
     return res.status(201).json({ success: true });
   }
   return next(new ApiError(400, 'INVALID_EVENT', '不支持的统计事件'));

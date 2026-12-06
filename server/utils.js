@@ -89,6 +89,7 @@ export function projectMeta(row, includeFiles = false) {
     published: Boolean(row.published),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    viewCount: Number(row.view_count || 0),
     softwareCount: Number(row.software_count || 0),
     documentCount: Number(row.document_count || 0),
     linkCount: Number(row.link_count || 0)

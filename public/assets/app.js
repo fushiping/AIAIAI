@@ -455,6 +455,39 @@ function renderProjects() {
 
   const projectCards = filtered.map((project, index) => {
     const tags = (project.tags || []).slice(0, 3).map((tag) => `<span>${escapeHtml(tag)}</span>`).join('');
+    const fileStats = [
+      {
+        type: 'views',
+        count: Number(project.viewCount || 0),
+        unit: uiText('projects.viewUnit'),
+        icon: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+        always: true
+      },
+      {
+        type: 'software',
+        count: Number(project.softwareCount || 0),
+        unit: uiText('projects.softwareUnit'),
+        icon: '<path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 19h14"/>'
+      },
+      {
+        type: 'documents',
+        count: Number(project.documentCount || 0),
+        unit: uiText('projects.documentUnit'),
+        icon: '<path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v5h5"/>'
+      },
+      {
+        type: 'links',
+        count: Number(project.linkCount || 0),
+        unit: uiText('projects.linkUnit'),
+        icon: '<path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/>'
+      }
+    ].filter((item) => item.always || item.count > 0);
+    const stats = fileStats.map((item) => `
+      <span data-stat="${item.type}">
+        <svg viewBox="0 0 24 24" aria-hidden="true">${item.icon}</svg>
+        ${item.count.toLocaleString('zh-CN')} ${escapeHtml(item.unit)}
+      </span>
+    `).join('');
     return `
       <article class="project-card" data-project-card="${project.id}" style="--card-order:${index}">
         <div class="card-topline">
@@ -470,22 +503,7 @@ function renderProjects() {
           <div class="card-tags">${tags}</div>
           <div class="card-divider"></div>
           <div class="card-footer">
-            <div class="card-file-stats">
-              <span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 19h14"/></svg>
-                ${project.softwareCount || 0} ${escapeHtml(uiText('projects.softwareUnit'))}
-              </span>
-              <span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v5h5"/></svg>
-                ${project.documentCount || 0} ${escapeHtml(uiText('projects.documentUnit'))}
-              </span>
-              ${project.linkCount > 0 ? `
-                <span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/></svg>
-                  ${project.linkCount} ${escapeHtml(uiText('projects.linkUnit'))}
-                </span>
-              ` : ''}
-            </div>
+            <div class="card-file-stats">${stats}</div>
             <button class="card-view-button" type="button" data-open-project="${project.id}">
               <span>${escapeHtml(uiText('projects.cardAction'))}</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg>

@@ -142,7 +142,7 @@ try {
 
   const downloadableProjectId = await desktop.page.locator('.project-card:not(.skeleton-card)').evaluateAll((cards) => {
     for (const card of cards) {
-      const documentStat = card.querySelectorAll('.card-file-stats span')[1]?.textContent || '';
+      const documentStat = card.querySelector('[data-stat="documents"]')?.textContent || '';
       if (Number.parseInt(documentStat, 10) > 0) {
         return Number(card.querySelector('[data-open-project]')?.dataset.openProject || 0);
       }
@@ -151,8 +151,7 @@ try {
   });
   const linkedProjectId = await desktop.page.locator('.project-card:not(.skeleton-card)').evaluateAll((cards) => {
     for (const card of cards) {
-      const linkStat = [...card.querySelectorAll('.card-file-stats span')]
-        .find((element) => element.textContent?.includes('链接'));
+      const linkStat = card.querySelector('[data-stat="links"]');
       if (Number.parseInt(linkStat?.textContent || '0', 10) > 0) {
         return Number(card.querySelector('[data-open-project]')?.dataset.openProject || 0);
       }

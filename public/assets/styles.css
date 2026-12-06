@@ -6472,6 +6472,11 @@ main,
   color: #839088;
 }
 
+.card-file-stats [data-stat="views"] {
+  color: var(--gold-500);
+  font-weight: 650;
+}
+
 .card-view-button {
   color: var(--gold-500);
 }

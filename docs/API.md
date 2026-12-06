@@ -52,6 +52,8 @@
 }
 ```
 
+`project_view` 会同时写入统计事件，并将对应项目的持久化 `viewCount` 加 1。
+
 ### 咨询提交示例
 
 ```json
@@ -176,9 +178,12 @@ data: {"reason":"settings-updated","at":"2026-10-31T13:00:00.000Z"}
   "categoryId": 1,
   "coverUrl": "/media/covers/文件名.png",
   "sortWeight": 100,
+  "viewCount": 128,
   "published": true
 }
 ```
+
+`viewCount` 支持通过 `PATCH /api/admin/projects/:id` 校准历史累计浏览量，取值必须是 0 到 999999999 之间的整数。
 
 批量操作：
 

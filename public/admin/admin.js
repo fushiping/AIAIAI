@@ -749,6 +749,7 @@ async function renderProjectsView(token) {
           </select>
           <select class="filter-select" name="sort">
             ${selectOption('sort_desc', '排序权重', filters.projects.sort)}
+            ${selectOption('views_desc', '浏览量', filters.projects.sort)}
             ${selectOption('updated_desc', '最近更新', filters.projects.sort)}
             ${selectOption('name_asc', '项目名称', filters.projects.sort)}
             ${selectOption('oldest', '创建最早', filters.projects.sort)}
@@ -772,7 +773,7 @@ async function renderProjectsView(token) {
             <thead>
               <tr>
                 <th class="table-checkbox"><input class="checkbox" type="checkbox" id="projectSelectAll" aria-label="全选项目"></th>
-                <th>项目</th><th>分类 / 标签</th><th>文件</th><th>排序</th><th>上架</th><th>更新时间</th><th>操作</th>
+                <th>项目</th><th>分类 / 标签</th><th>文件</th><th>浏览</th><th>排序</th><th>上架</th><th>更新时间</th><th>操作</th>
               </tr>
             </thead>
             <tbody>
@@ -823,6 +824,7 @@ function projectTableRow(project) {
         </div>
       </td>
       <td><div class="file-count-badge"><span>软件 ${project.softwareCount}</span><span>资料 ${project.documentCount}</span><span>链接 ${project.linkCount || 0}</span></div></td>
+      <td><span class="project-view-count">${Number(project.viewCount || 0).toLocaleString('zh-CN')}</span></td>
       <td>${project.sortWeight}</td>
       <td>
         <label class="switch-control" title="切换上架状态">
@@ -962,6 +964,7 @@ async function openProjectEditor(projectId = null) {
           categoryId: null,
           coverUrl: '',
           sortWeight: 0,
+          viewCount: 0,
           published: true
         };
     state.editingProjectId = projectId;
@@ -974,6 +977,7 @@ async function openProjectEditor(projectId = null) {
     form.elements.highlights.value = (project.highlights || []).join('\n');
     form.elements.tags.value = (project.tags || []).join('，');
     form.elements.sortWeight.value = project.sortWeight ?? 0;
+    form.elements.viewCount.value = project.viewCount ?? 0;
     form.elements.published.checked = project.published !== false;
     form.elements.coverUrl.value = state.projectCoverUrl;
     form.elements.categoryId.innerHTML = `
@@ -1055,6 +1059,7 @@ function bindProjectFormEvents() {
       categoryId: form.elements.categoryId.value ? Number(form.elements.categoryId.value) : null,
       coverUrl: state.projectCoverUrl,
       sortWeight: Number(form.elements.sortWeight.value || 0),
+      viewCount: Number(form.elements.viewCount.value || 0),
       published: form.elements.published.checked
     };
     form.elements.name.setCustomValidity(

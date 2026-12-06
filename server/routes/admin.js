@@ -135,6 +135,7 @@ function normalizeProjectBody(body, existing = null) {
     : parseId(body.categoryId ?? existing?.category_id);
   const coverUrl = cleanString(body.coverUrl ?? existing?.cover_url, 500);
   const sortWeight = Number.parseInt(body.sortWeight ?? existing?.sort_weight ?? 0, 10);
+  const viewCount = Number.parseInt(body.viewCount ?? existing?.view_count ?? 0, 10);
   const published = body.published === undefined
     ? Boolean(existing?.published ?? true)
     : Boolean(body.published);
@@ -154,6 +155,9 @@ function normalizeProjectBody(body, existing = null) {
   if (!Number.isFinite(sortWeight) || sortWeight < -99999 || sortWeight > 99999) {
     throw new ApiError(422, 'INVALID_SORT_WEIGHT', '排序权重必须是 -99999 到 99999 之间的整数');
   }
+  if (!Number.isFinite(viewCount) || viewCount < 0 || viewCount > 999999999) {
+    throw new ApiError(422, 'INVALID_VIEW_COUNT', '浏览量必须是 0 到 999999999 之间的整数');
+  }
 
   return {
     name,
@@ -164,6 +168,7 @@ function normalizeProjectBody(body, existing = null) {
     categoryId,
     coverUrl,
     sortWeight,
+    viewCount,
     published
   };
 }
@@ -414,6 +419,7 @@ router.get('/projects', requirePermission('projects'), (req, res) => {
   const sortOptions = {
     updated_desc: 'p.updated_at DESC',
     sort_desc: 'p.sort_weight DESC, p.id DESC',
+    views_desc: 'p.view_count DESC, p.sort_weight DESC, p.id DESC',
     name_asc: 'p.name ASC',
     oldest: 'p.created_at ASC'
   };
@@ -456,8 +462,8 @@ router.post('/projects', requirePermission('projects'), (req, res, next) => {
   const timestamp = nowIso();
   const result = run(`
     INSERT INTO projects
-      (name, slogan, description, highlights, tags, category_id, cover_url, sort_weight, published, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (name, slogan, description, highlights, tags, category_id, cover_url, sort_weight, view_count, published, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `, [
     data.name,
     data.slogan,
@@ -467,6 +473,7 @@ router.post('/projects', requirePermission('projects'), (req, res, next) => {
     data.categoryId,
     data.coverUrl,
     data.sortWeight,
+    data.viewCount,
     data.published ? 1 : 0,
     timestamp,
     timestamp
@@ -490,7 +497,7 @@ router.patch('/projects/:id', requirePermission('projects'), (req, res, next) =>
   run(`
     UPDATE projects SET
       name = ?, slogan = ?, description = ?, highlights = ?, tags = ?,
-      category_id = ?, cover_url = ?, sort_weight = ?, published = ?, updated_at = ?
+      category_id = ?, cover_url = ?, sort_weight = ?, view_count = ?, published = ?, updated_at = ?
     WHERE id = ?
   `, [
     data.name,
@@ -501,6 +508,7 @@ router.patch('/projects/:id', requirePermission('projects'), (req, res, next) =>
     data.categoryId,
     data.coverUrl,
     data.sortWeight,
+    data.viewCount,
     data.published ? 1 : 0,
     timestamp,
     id

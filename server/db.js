@@ -45,6 +45,7 @@ db.exec(`
     category_id INTEGER,
     cover_url TEXT NOT NULL DEFAULT '',
     sort_weight INTEGER NOT NULL DEFAULT 0,
+    view_count INTEGER NOT NULL DEFAULT 0,
     published INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
@@ -137,6 +138,21 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_events_project ON analytics_events(project_id, event_type);
   CREATE INDEX IF NOT EXISTS idx_tickets_expiry ON download_tickets(expires_at);
 `);
+
+const projectColumns = db.prepare('PRAGMA table_info(projects)').all();
+if (!projectColumns.some((column) => column.name === 'view_count')) {
+  db.exec('ALTER TABLE projects ADD COLUMN view_count INTEGER NOT NULL DEFAULT 0');
+  db.exec(`
+    UPDATE projects
+    SET view_count = (
+      SELECT COUNT(*)
+      FROM analytics_events
+      WHERE analytics_events.project_id = projects.id
+        AND analytics_events.event_type = 'project_view'
+    )
+  `);
+}
+db.exec('CREATE INDEX IF NOT EXISTS idx_projects_views ON projects(view_count DESC)');
 
 export function nowIso() {
   return new Date().toISOString();
