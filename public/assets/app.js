@@ -327,7 +327,7 @@ function renderFeaturedProject() {
       <span class="live-state"><i aria-hidden="true"></i> ${escapeHtml(uiText('hero.featuredStatus'))}</span>
     </div>
     <div class="panel-cover">
-      <img src="${escapeHtml(safeCover(project.coverMediumUrl || project.coverUrl))}" alt="${escapeHtml(project.name)} 项目封面" width="1000" height="563" loading="eager" fetchpriority="high" decoding="async">
+      <img src="${escapeHtml(safeCover(project.coverCardUrl || project.coverUrl))}" alt="${escapeHtml(project.name)} 项目封面" width="720" height="405" loading="eager" fetchpriority="high" decoding="async">
     </div>
     <div class="panel-project-info">
       <span class="panel-category">${escapeHtml(project.categoryName)}</span>
@@ -932,6 +932,7 @@ function setupNavigation() {
 
   const sectionMap = new Map([
     ['projects', document.querySelector('.desktop-nav a[href="#projects"]')],
+    ['owner', document.querySelector('.desktop-nav a[href="#owner"]')],
     ['trust', document.querySelector('.desktop-nav a[href="#trust"]')],
     ['contact', document.querySelector('.desktop-nav a[href="#contact"]')]
   ]);

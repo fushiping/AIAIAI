@@ -1,24 +1,24 @@
 :root {
-  --navy-950: #0b1d2c;
-  --navy-900: #102a3f;
-  --navy-800: #17364b;
-  --navy-700: #2e5669;
-  --gold-500: #9f3434;
-  --gold-400: #b84a44;
-  --gold-300: #d8aaa3;
-  --gold-100: #f4e7e4;
-  --ink: #13293d;
-  --paper: #f6f3ec;
-  --line: #d8d3c9;
-  --slate-900: #13293d;
-  --slate-700: #415661;
-  --slate-600: #5e7079;
-  --slate-500: #788891;
-  --slate-400: #9ba6aa;
-  --slate-300: #c7cecf;
-  --slate-200: #dcded9;
-  --slate-100: #eeeee9;
-  --slate-50: #f7f5ef;
+  --navy-950: #0b3027;
+  --navy-900: #123d31;
+  --navy-800: #184b3d;
+  --navy-700: #2d6b57;
+  --gold-500: #1f6a53;
+  --gold-400: #2d7b63;
+  --gold-300: #9ecab7;
+  --gold-100: #e8f2eb;
+  --ink: #15382b;
+  --paper: #f4f6ef;
+  --line: #dfe7df;
+  --slate-900: #17392d;
+  --slate-700: #4b6257;
+  --slate-600: #687b71;
+  --slate-500: #84948a;
+  --slate-400: #a1aea7;
+  --slate-300: #c9d6cd;
+  --slate-200: #dfe8e1;
+  --slate-100: #edf3ee;
+  --slate-50: #f7f9f4;
   --white: #ffffff;
   --green: #2b8a66;
   --green-soft: #e9f5f0;
@@ -31,7 +31,7 @@
   --shadow-sm: 0 5px 18px rgba(15, 41, 64, 0.045);
   --shadow-md: 0 18px 50px rgba(9, 31, 52, 0.12);
   --shadow-lg: 0 32px 90px rgba(5, 21, 37, 0.22);
-  --radius: 2px;
+  --radius: 18px;
   --sidebar-width: 246px;
   --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
 }
@@ -49,7 +49,11 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: #f6f3ec;
+  background:
+    radial-gradient(760px 600px at 4% -14%, rgba(150, 214, 182, 0.52) 0%, rgba(150, 214, 182, 0) 62%),
+    radial-gradient(720px 600px at 103% 0%, rgba(246, 226, 202, 0.56) 0%, rgba(246, 226, 202, 0) 60%),
+    linear-gradient(178deg, #fafbf7 0%, #f0f3ec 52%, #e8eee6 100%);
+  background-attachment: fixed;
   color: var(--ink, #13293d);
   font-family: var(--font);
   font-size: 14px;
@@ -571,6 +575,7 @@ svg {
   padding: 24px 15px 17px;
   background: var(--ink);
   color: var(--white);
+  border-radius: 0 24px 24px 0;
 }
 
 .sidebar-brand {
@@ -624,7 +629,7 @@ svg {
   align-items: center;
   gap: 12px;
   padding: 0 13px;
-  border-radius: 4px;
+  border-radius: 14px;
   background: transparent;
   color: rgba(218, 231, 237, 0.6);
   font-size: 11px;

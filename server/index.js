@@ -109,7 +109,7 @@ function sendPublicHtml(res) {
   const initialData = getInitialSiteData();
   const featuredId = Number(initialData.settings.featuredProjectId || 0);
   const featured = initialData.projects.find((project) => project.id === featuredId) || initialData.projects[0];
-  const heroCoverUrl = appAssetPath(featured?.coverMediumUrl || featured?.coverUrl || '/assets/favicon.svg');
+  const heroCoverUrl = appAssetPath(featured?.coverCardUrl || featured?.coverUrl || '/assets/favicon.svg');
   const html = PUBLIC_HTML_TEMPLATE
     .replaceAll('__APP_BASE__', APP_BASE_PATH)
     .replaceAll('__CRITICAL_CSS__', CRITICAL_CSS)
