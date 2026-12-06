@@ -491,6 +491,16 @@ body {
   background-attachment: fixed;
 }
 
+html:not([data-site-styles="ready"]) main > section:not(.hero),
+html:not([data-site-styles="ready"]) .site-footer {
+  visibility: hidden;
+  animation: contentFallback 0s 8s forwards;
+}
+
+@keyframes contentFallback {
+  to { visibility: visible; }
+}
+
 .site-header {
   top: 16px;
   right: auto;
