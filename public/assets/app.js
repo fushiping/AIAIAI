@@ -5,7 +5,6 @@ const state = {
   categories: [],
   projects: [],
   metrics: {},
-  featuredImageData: '',
   activeCategory: 'all',
   currentProject: null,
   pendingFile: null,
@@ -96,9 +95,16 @@ function applyUiText() {
   }
 }
 
+function runAfterIdle(callback, timeout = 1200) {
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(callback, { timeout });
+    return;
+  }
+  window.setTimeout(callback, Math.min(timeout, 900));
+}
+
 async function init() {
   bindStaticEvents();
-  setupReveal();
   setupNavigation();
   try {
     const initialData = readInitialSiteData();
@@ -107,8 +113,10 @@ async function init() {
     } else {
       await loadSiteData();
     }
-    trackVisit();
-    connectLiveUpdates();
+    runAfterIdle(() => {
+      trackVisit();
+      connectLiveUpdates();
+    });
     window.setInterval(() => syncSiteData(), 60_000);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && Date.now() - lastSiteSync > 30_000) {
@@ -122,12 +130,10 @@ async function init() {
 
 function readInitialSiteData() {
   const element = byId('initialSiteData');
-  const payload = element?.dataset.payload || '';
+  const payload = element?.textContent?.trim() || '';
   if (!payload || payload.includes('__INITIAL_SITE_DATA__')) return null;
   try {
-    const binary = atob(payload);
-    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-    return JSON.parse(new TextDecoder().decode(bytes));
+    return JSON.parse(payload);
   } catch {
     return null;
   }
@@ -139,11 +145,10 @@ async function loadSiteData() {
 }
 
 async function applySiteData(data) {
-  const fingerprintProjects = (data.projects || []).map(({ cardImageData, ...project }) => project);
   const fingerprint = JSON.stringify({
     settings: data.settings,
     categories: data.categories,
-    projects: fingerprintProjects,
+    projects: data.projects,
     metrics: data.metrics
   });
   const changed = fingerprint !== siteFingerprint;
@@ -154,7 +159,6 @@ async function applySiteData(data) {
     state.categories = data.categories || [];
     state.projects = data.projects || [];
     state.metrics = data.metrics || {};
-    state.featuredImageData = data.featuredImageData || '';
     const activeCount = state.projects.filter(
       (project) => String(project.categoryId) === String(state.activeCategory)
     ).length;
@@ -192,7 +196,7 @@ function connectLiveUpdates() {
   const source = new EventSource(appPath('/api/public/events'));
   source.addEventListener('connected', () => {
     document.documentElement.dataset.liveStatus = 'connected';
-    if (Date.now() - lastSiteSync > 2_000) syncSiteData();
+    if (Date.now() - lastSiteSync > 30_000) syncSiteData();
   });
   source.addEventListener('site-update', () => {
     window.clearTimeout(liveSyncTimer);
@@ -323,7 +327,7 @@ function renderFeaturedProject() {
       <span class="live-state"><i aria-hidden="true"></i> ${escapeHtml(uiText('hero.featuredStatus'))}</span>
     </div>
     <div class="panel-cover">
-      <img src="${escapeHtml(state.featuredImageData || safeCover(project.coverMediumUrl || project.coverUrl))}" alt="${escapeHtml(project.name)} 项目封面" width="1600" height="900" loading="eager" fetchpriority="high" decoding="async">
+      <img src="${escapeHtml(safeCover(project.coverMediumUrl || project.coverUrl))}" alt="${escapeHtml(project.name)} 项目封面" width="1000" height="563" loading="eager" fetchpriority="high" decoding="async">
     </div>
     <div class="panel-project-info">
       <span class="panel-category">${escapeHtml(project.categoryName)}</span>
@@ -458,7 +462,7 @@ function renderProjects() {
           <span class="card-index">${escapeHtml(uiText('projects.cardPrefix'))} / ${String(index + 1).padStart(2, '0')}</span>
         </div>
         <div class="card-cover">
-          <img src="${escapeHtml(project.cardImageData || safeCover(project.coverCardUrl || project.coverUrl))}" alt="${escapeHtml(project.name)} 项目封面" width="720" height="405" loading="${index < 2 ? 'eager' : 'lazy'}" fetchpriority="${index === 0 ? 'high' : 'auto'}" decoding="async">
+          <img src="${escapeHtml(safeCover(project.coverCardUrl || project.coverUrl))}" alt="${escapeHtml(project.name)} 项目封面" width="720" height="405" loading="lazy" fetchpriority="low" decoding="async">
         </div>
         <div class="card-body">
           <h3>${escapeHtml(project.name)}</h3>
@@ -947,23 +951,6 @@ function setupNavigation() {
 function scrollToSection(id) {
   const section = byId(id);
   if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function setupReveal() {
-  const items = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window)) {
-    items.forEach((item) => item.classList.add('visible'));
-    return;
-  }
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    }
-  }, { threshold: 0.08 });
-  items.forEach((item) => observer.observe(item));
 }
 
 function trackVisit() {

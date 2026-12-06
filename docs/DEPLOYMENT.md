@@ -10,6 +10,14 @@
 - 反向代理：Caddy 自动 HTTPS，独立站点 `123mrfu.vip`
 - 运行数据：`/opt/123mrfu-vip/data`、`/opt/123mrfu-vip/storage`
 
+反向代理需要启用 gzip 或 zstd 压缩。Caddy 站点配置建议包含：
+
+```caddyfile
+encode zstd gzip
+```
+
+应用会为带 `?v=` 版本号的 CSS/JS 设置一年期 immutable 缓存，并为项目封面设置一年期缓存。发布新前端版本时必须同步更新 HTML 中的版本号。
+
 ## 1. 运行环境
 
 - Linux / Windows 均可
@@ -177,10 +185,15 @@ tar -czf /backup/fushi-storage-$(date +%F).tar.gz storage/
 ## 6. 更新应用
 
 ```bash
+npm ci --include=dev
+npm run build:public
+npm run check
+npm prune --omit=dev
 pm2 stop fushi-vip
-npm ci --omit=dev
 pm2 start fushi-vip
 ```
+
+`build:public` 需要先安装包含 `devDependencies` 的完整依赖；生产运行环境本身只需要 `dependencies`。
 
 更新代码前先备份数据库和上传目录。表结构使用幂等 `CREATE TABLE IF NOT EXISTS` 初始化；后续如增加复杂字段迁移，应新增独立迁移脚本，不建议修改历史迁移文件。
 

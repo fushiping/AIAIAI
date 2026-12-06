@@ -1,20 +1,24 @@
 :root {
-  --navy-950: #071729;
-  --navy-900: #0a2037;
-  --navy-800: #0e2b46;
-  --navy-700: #173e5a;
-  --gold-500: #be9a52;
-  --gold-400: #d4b46c;
-  --gold-100: #f6f0e3;
-  --slate-900: #1c2c39;
-  --slate-700: #455968;
-  --slate-600: #637580;
-  --slate-500: #82919b;
-  --slate-400: #a5b1b9;
-  --slate-300: #ccd5da;
-  --slate-200: #e0e6e9;
-  --slate-100: #edf1f3;
-  --slate-50: #f6f8f9;
+  --navy-950: #0b1d2c;
+  --navy-900: #102a3f;
+  --navy-800: #17364b;
+  --navy-700: #2e5669;
+  --gold-500: #9f3434;
+  --gold-400: #b84a44;
+  --gold-300: #d8aaa3;
+  --gold-100: #f4e7e4;
+  --ink: #13293d;
+  --paper: #f6f3ec;
+  --line: #d8d3c9;
+  --slate-900: #13293d;
+  --slate-700: #415661;
+  --slate-600: #5e7079;
+  --slate-500: #788891;
+  --slate-400: #9ba6aa;
+  --slate-300: #c7cecf;
+  --slate-200: #dcded9;
+  --slate-100: #eeeee9;
+  --slate-50: #f7f5ef;
   --white: #ffffff;
   --green: #2b8a66;
   --green-soft: #e9f5f0;
@@ -27,7 +31,7 @@
   --shadow-sm: 0 5px 18px rgba(15, 41, 64, 0.045);
   --shadow-md: 0 18px 50px rgba(9, 31, 52, 0.12);
   --shadow-lg: 0 32px 90px rgba(5, 21, 37, 0.22);
-  --radius: 8px;
+  --radius: 2px;
   --sidebar-width: 246px;
   --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
 }
@@ -45,8 +49,8 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: #f3f6f7;
-  color: var(--slate-900);
+  background: #f6f3ec;
+  color: var(--ink, #13293d);
   font-family: var(--font);
   font-size: 14px;
   line-height: 1.6;
@@ -105,7 +109,7 @@ svg {
   place-items: center;
   align-content: center;
   gap: 18px;
-  background: var(--navy-900);
+  background: var(--ink);
   color: var(--white);
   transition: opacity 0.25s ease;
 }
@@ -120,15 +124,16 @@ svg {
   height: 46px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(223, 197, 136, 0.6);
-  color: #e5cc92;
-  font-family: Georgia, serif;
+  border: 0;
+  background: var(--gold-500);
+  color: var(--white);
+  font-family: var(--font);
   font-size: 24px;
-  transform: rotate(45deg);
+  transform: none;
 }
 
 .loader-brand::first-letter {
-  transform: rotate(-45deg);
+  transform: none;
 }
 
 .loader-line {
@@ -152,16 +157,17 @@ svg {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(215, 184, 110, 0.56);
-  color: var(--gold-400);
-  transform: rotate(45deg);
+  border: 0;
+  background: var(--gold-500);
+  color: var(--white);
+  transform: none;
 }
 
 .brand-diamond b {
   font-family: Georgia, serif;
   font-size: 20px;
   font-weight: 400;
-  transform: rotate(-45deg);
+  transform: none;
 }
 
 /* Login */
@@ -179,16 +185,14 @@ svg {
   display: flex;
   flex-direction: column;
   padding: 52px clamp(45px, 6vw, 94px);
-  background:
-    radial-gradient(circle at 82% 20%, rgba(73, 135, 151, 0.2), transparent 32%),
-    linear-gradient(145deg, #07182b, #0b2843 64%, #10344d);
+  background: var(--ink);
   color: var(--white);
 }
 
 .login-grid {
   position: absolute;
   inset: 0;
-  opacity: 0.14;
+  display: none;
   background-image:
     linear-gradient(rgba(137, 177, 197, 0.22) 1px, transparent 1px),
     linear-gradient(90deg, rgba(137, 177, 197, 0.22) 1px, transparent 1px);
@@ -565,9 +569,7 @@ svg {
   display: flex;
   flex-direction: column;
   padding: 24px 15px 17px;
-  background:
-    radial-gradient(circle at 40% 0, rgba(55, 112, 135, 0.17), transparent 30%),
-    var(--navy-900);
+  background: var(--ink);
   color: var(--white);
 }
 
@@ -646,8 +648,8 @@ svg {
 }
 
 .admin-nav-item.active {
-  background: linear-gradient(90deg, rgba(206, 172, 97, 0.16), rgba(206, 172, 97, 0.04));
-  color: var(--gold-300, #ead7aa);
+  background: rgba(184, 74, 68, 0.16);
+  color: #efc0bb;
 }
 
 .admin-nav-item.active::before {

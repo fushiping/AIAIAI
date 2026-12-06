@@ -14,8 +14,9 @@ export const UI_TEXT_SCHEMA = [
     description: '顶部品牌标识、导航菜单和主要入口按钮',
     fields: [
       field('global.skipLink', '无障碍跳转文字', { max: 40 }),
-      field('brand.tagline', '品牌英文副标题', { max: 80 }),
+      field('brand.tagline', '品牌副标题', { max: 80 }),
       field('nav.projects', '导航：全部项目', { max: 30 }),
+      field('nav.owner', '导航：个人项目专区', { max: 30 }),
       field('nav.categories', '导航：项目分类', { max: 30 }),
       field('nav.trust', '导航：合作保障', { max: 30 }),
       field('nav.contact', '导航：合作咨询', { max: 30 }),
@@ -47,12 +48,32 @@ export const UI_TEXT_SCHEMA = [
     ]
   },
   {
+    id: 'owner',
+    title: '个人项目专区',
+    description: '项目主理人介绍、项目方法和专区入口文案',
+    fields: [
+      field('owner.label', '主理人身份标签', { max: 40 }),
+      field('owner.name', '主理人名称', { max: 50 }),
+      field('owner.role', '主理人说明', { type: 'textarea', max: 260 }),
+      field('owner.kicker', '专区眉题', { max: 50 }),
+      field('owner.title', '专区标题', { max: 140 }),
+      field('owner.summary', '专区介绍', { type: 'textarea', max: 500 }),
+      field('owner.principle1Title', '原则一标题', { max: 40 }),
+      field('owner.principle1Text', '原则一说明', { type: 'textarea', max: 180 }),
+      field('owner.principle2Title', '原则二标题', { max: 40 }),
+      field('owner.principle2Text', '原则二说明', { type: 'textarea', max: 180 }),
+      field('owner.principle3Title', '原则三标题', { max: 40 }),
+      field('owner.principle3Text', '原则三说明', { type: 'textarea', max: 180 }),
+      field('owner.contactAction', '专区联系按钮', { max: 40 })
+    ]
+  },
+  {
     id: 'projects',
     title: '项目展示区',
     description: '项目列表标题、筛选按钮、卡片操作和空状态文案',
     fields: [
       field('projects.index', '区块序号', { max: 10 }),
-      field('projects.kicker', '区块英文眉题', { max: 80 }),
+      field('projects.kicker', '区块眉题', { max: 80 }),
       field('projects.headingMain', '主标题第一行', { max: 100 }),
       field('projects.headingAccent', '强调标题第二行', { max: 100 }),
       field('projects.intro', '区块介绍', { type: 'textarea', max: 500 }),
@@ -62,7 +83,7 @@ export const UI_TEXT_SCHEMA = [
       field('projects.softwareUnit', '软件数量单位', { max: 20 }),
       field('projects.documentUnit', '资料数量单位', { max: 20 }),
       field('projects.linkUnit', '链接数量单位', { max: 20 }),
-      field('projects.cardPrefix', '卡片英文前缀', { max: 30 }),
+      field('projects.cardPrefix', '卡片编号前缀', { max: 30 }),
       field('projects.resultLead', '筛选结果前缀', { max: 40 }),
       field('projects.resultUnit', '筛选结果单位', { max: 40 }),
       field('projects.sparseKicker', '单项目引导眉题', { max: 50 }),
@@ -80,7 +101,7 @@ export const UI_TEXT_SCHEMA = [
     fields: [
       field('statement.index', '价值主张区英文标记', { max: 40 }),
       field('trust.index', '信任区序号', { max: 10 }),
-      field('trust.kicker', '信任区英文眉题', { max: 80 }),
+      field('trust.kicker', '信任区眉题', { max: 80 }),
       field('trust.processLabel', '合作路径标签', { max: 40 })
     ]
   },
@@ -117,7 +138,7 @@ export const UI_TEXT_SCHEMA = [
     title: '项目详情弹层',
     description: '详情弹层内的标题、文件说明与底部操作按钮',
     fields: [
-      field('detail.kicker', '详情英文眉题', { max: 80 }),
+      field('detail.kicker', '详情眉题', { max: 80 }),
       field('detail.status', '项目状态文字', { max: 30 }),
       field('detail.introTitle', '介绍标题', { max: 40 }),
       field('detail.capabilitiesTitle', '能力标题', { max: 40 }),
@@ -148,7 +169,7 @@ export const UI_TEXT_SCHEMA = [
     title: '下载留资弹层',
     description: '开启“下载前需留资”后，访客看到的表单与提示文字',
     fields: [
-      field('lead.kicker', '留资英文眉题', { max: 60 }),
+      field('lead.kicker', '留资眉题', { max: 60 }),
       field('lead.title', '留资标题', { max: 100 }),
       field('lead.descriptionBefore', '说明前半段', { type: 'textarea', max: 240 }),
       field('lead.descriptionAfter', '说明后半段', { type: 'textarea', max: 120 }),
@@ -218,8 +239,9 @@ export const UI_TEXT_SCHEMA = [
 
 export const UI_TEXT_DEFAULTS = Object.freeze({
   'global.skipLink': '跳至主要内容',
-  'brand.tagline': 'PROJECT & COOPERATION',
+  'brand.tagline': 'AI项目 · 项目合作',
   'nav.projects': '全部项目',
+  'nav.owner': '个人专区',
   'nav.categories': '项目分类',
   'nav.trust': '合作保障',
   'nav.contact': '合作咨询',
@@ -227,7 +249,7 @@ export const UI_TEXT_DEFAULTS = Object.freeze({
 
   'hero.primaryAction': '浏览全部项目',
   'hero.secondaryAction': '聊聊合作需求',
-  'hero.featuredLabel': 'FEATURED PROJECT',
+  'hero.featuredLabel': '重点项目',
   'hero.featuredStatus': '已上架',
   'hero.featuredCategory': '项目精选',
   'hero.featuredLoadingTitle': '正在载入项目...',
@@ -243,8 +265,22 @@ export const UI_TEXT_DEFAULTS = Object.freeze({
   'hero.metricDeliveryText': '咨询、部署与长期支持',
   'hero.metricAction': '获取项目建议',
 
+  'owner.label': '项目主理人',
+  'owner.name': '傅先生',
+  'owner.role': '围绕真实业务场景，筛选、整理并持续维护可落地、可交付的 AI 项目与数字化方案。',
+  'owner.kicker': '个人项目专区',
+  'owner.title': '把项目做成能持续运行的方案',
+  'owner.summary': '这里展示的不是临时概念，而是经过业务梳理、资料整理与交付验证的项目方向。每个项目都明确能力边界、适用场景和合作方式。',
+  'owner.principle1Title': '真实场景',
+  'owner.principle1Text': '从经营问题出发，明确项目解决的问题、适用对象与能力边界。',
+  'owner.principle2Title': '完整交付',
+  'owner.principle2Text': '同步整理功能说明、交付资料、使用方式和后续维护路径。',
+  'owner.principle3Title': '持续维护',
+  'owner.principle3Text': '内容与项目资料由后台统一维护，随业务变化持续更新。',
+  'owner.contactAction': '沟通项目需求',
+
   'projects.index': '01',
-  'projects.kicker': 'PROJECT MATRIX',
+  'projects.kicker': '项目目录',
   'projects.headingMain': '找到适合你业务的',
   'projects.headingAccent': '下一套增长工具',
   'projects.intro': '先看业务场景，再看功能能力，最后判断合作方式。每个项目都保留真实的边界，不夸大、不模糊。',
@@ -254,19 +290,19 @@ export const UI_TEXT_DEFAULTS = Object.freeze({
   'projects.softwareUnit': '软件',
   'projects.documentUnit': '资料',
   'projects.linkUnit': '链接',
-  'projects.cardPrefix': 'PROJECT',
+  'projects.cardPrefix': '项目',
   'projects.resultLead': '当前展示',
   'projects.resultUnit': '个可合作项目',
-  'projects.sparseKicker': 'PROJECT ADVISORY',
+  'projects.sparseKicker': '合作建议',
   'projects.sparseTitle': '没有完全匹配的方案？',
   'projects.sparseDesc': '告诉我们你的业务目标，我们会结合现有项目给出更合适的合作建议。',
   'projects.sparseAction': '提交项目需求',
   'projects.emptyTitle': '这个分类暂时没有上架项目',
   'projects.emptyDesc': '可以切换其他分类，或直接提交合作需求了解可对接的项目方向。',
 
-  'statement.index': 'FUSHI / AI',
+  'statement.index': '项目理念',
   'trust.index': '02',
-  'trust.kicker': 'RELIABLE DELIVERY',
+  'trust.kicker': '交付保障',
   'trust.processLabel': '合作路径',
 
   'contact.phoneLabel': 'QQ咨询',
@@ -291,7 +327,7 @@ export const UI_TEXT_DEFAULTS = Object.freeze({
   'contact.submitting': '正在提交...',
   'contact.legal': '我们通常会在 1 个工作日内与你取得联系。',
 
-  'detail.kicker': 'PROJECT PROFILE',
+  'detail.kicker': '项目档案',
   'detail.status': '项目已上架',
   'detail.introTitle': '项目介绍',
   'detail.capabilitiesTitle': '核心能力',
@@ -316,7 +352,7 @@ export const UI_TEXT_DEFAULTS = Object.freeze({
   'detail.linkAction': '立即访问',
   'detail.downloadAction': '下载',
 
-  'lead.kicker': 'DOWNLOAD ACCESS',
+  'lead.kicker': '资料获取',
   'lead.title': '留下联系方式，获取项目资料',
   'lead.descriptionBefore': '为便于向你提供适配说明与后续支持，请填写基本信息。提交后将自动开始下载',
   'lead.descriptionAfter': '。',

@@ -13,6 +13,11 @@ import { closeSiteUpdateConnections } from './services/events.js';
 
 seedDatabase();
 
+const PUBLIC_HTML_TEMPLATE = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+const ADMIN_HTML_TEMPLATE = fs.readFileSync(path.join(PUBLIC_DIR, 'admin', 'index.html'), 'utf8');
+const NOT_FOUND_HTML_TEMPLATE = fs.readFileSync(path.join(PUBLIC_DIR, '404.html'), 'utf8');
+const CRITICAL_CSS = fs.readFileSync(path.join(PUBLIC_DIR, 'assets', 'critical.min.css'), 'utf8');
+
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', Number.parseInt(process.env.TRUST_PROXY || '0', 10) || false);
@@ -74,26 +79,42 @@ app.use('/api/admin', (req, res, next) => {
 app.use('/media/covers', express.static(COVERS_DIR, {
   dotfiles: 'deny',
   fallthrough: false,
-  maxAge: isProduction ? '7d' : 0,
+  maxAge: isProduction ? '1y' : 0,
   immutable: isProduction,
   setHeaders: (res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
   }
 }));
 
-function sendHtmlWithBase(res, filePath, basePath) {
-  const html = fs.readFileSync(filePath, 'utf8').replaceAll('__APP_BASE__', basePath);
+function sendHtmlWithBase(res, template, basePath) {
+  const html = template.replaceAll('__APP_BASE__', basePath);
   res.set('Cache-Control', 'no-cache');
   res.type('html').send(html);
 }
 
+function appAssetPath(url) {
+  return String(url || '').startsWith('/')
+    ? `${APP_BASE_PATH}${String(url).replace(/^\/+/, '')}`
+    : `${APP_BASE_PATH}assets/favicon.svg`;
+}
+
+function escapeJsonForHtml(value) {
+  return JSON.stringify(value)
+    .replaceAll('<', '\\u003c')
+    .replaceAll('\u2028', '\\u2028')
+    .replaceAll('\u2029', '\\u2029');
+}
+
 function sendPublicHtml(res) {
-  const serialized = Buffer
-    .from(JSON.stringify(getInitialSiteData()), 'utf8')
-    .toString('base64');
-  const html = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8')
+  const initialData = getInitialSiteData();
+  const featuredId = Number(initialData.settings.featuredProjectId || 0);
+  const featured = initialData.projects.find((project) => project.id === featuredId) || initialData.projects[0];
+  const heroCoverUrl = appAssetPath(featured?.coverMediumUrl || featured?.coverUrl || '/assets/favicon.svg');
+  const html = PUBLIC_HTML_TEMPLATE
     .replaceAll('__APP_BASE__', APP_BASE_PATH)
-    .replaceAll('__INITIAL_SITE_DATA__', serialized);
+    .replaceAll('__CRITICAL_CSS__', CRITICAL_CSS)
+    .replaceAll('__HERO_PRELOAD_URL__', heroCoverUrl)
+    .replaceAll('__INITIAL_SITE_DATA__', escapeJsonForHtml(initialData));
   res.set('Cache-Control', 'no-cache');
   res.type('html').send(html);
 }
@@ -103,27 +124,34 @@ app.get(['/', '/index.html'], (req, res) => {
 });
 
 app.get(/^\/admin\/?$/, (req, res) => {
-  sendHtmlWithBase(res, path.join(PUBLIC_DIR, 'admin', 'index.html'), `${APP_BASE_PATH}admin/`);
+  sendHtmlWithBase(res, ADMIN_HTML_TEMPLATE, `${APP_BASE_PATH}admin/`);
 });
+
+function setStaticCacheHeaders(res, filePath) {
+  const versionedAsset = /\.(?:css|js)$/i.test(filePath)
+    && /[?&]v=/.test(res.req?.originalUrl || '');
+  if (versionedAsset) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (/\.(?:html|js|css)$/i.test(filePath)) {
+    res.setHeader('Cache-Control', 'no-cache');
+  } else {
+    res.setHeader('Cache-Control', 'public, max-age=604800');
+  }
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+}
 
 app.use('/admin', express.static(path.join(PUBLIC_DIR, 'admin'), {
   index: false,
   dotfiles: 'deny',
   maxAge: isProduction ? '1h' : 0,
-  setHeaders: (res, filePath) => {
-    if (/\.(?:html|js|css)$/i.test(filePath)) res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-  }
+  setHeaders: setStaticCacheHeaders
 }));
 
 app.use(express.static(PUBLIC_DIR, {
   index: false,
   dotfiles: 'deny',
   maxAge: isProduction ? '1h' : 0,
-  setHeaders: (res, filePath) => {
-    if (/\.(?:html|js|css)$/i.test(filePath)) res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-  }
+  setHeaders: setStaticCacheHeaders
 }));
 
 app.use('/api', (req, res) => {
@@ -135,7 +163,7 @@ app.use('/api', (req, res) => {
 
 app.use((req, res) => {
   res.status(404);
-  sendHtmlWithBase(res, path.join(PUBLIC_DIR, '404.html'), APP_BASE_PATH);
+  sendHtmlWithBase(res, NOT_FOUND_HTML_TEMPLATE, APP_BASE_PATH);
 });
 
 app.use((error, req, res, next) => {

@@ -44,7 +44,7 @@ const defaultSettings = {
   featuredProjectId: null,
   contactEyebrow: '开启合作',
   contactSectionIndex: '03',
-  contactSectionLabel: 'START A CONVERSATION',
+  contactSectionLabel: '合作咨询',
   contactTitle: '先聊聊你的业务，再决定下一步',
   contactSubtitle: '留下联系方式和核心需求，我们会尽快与你沟通项目适配度、交付方式与预算范围。',
   contactPhone: '400-000-0000',
@@ -55,7 +55,7 @@ const defaultSettings = {
   floatingContactLabel: '联系顾问',
   floatingContactTitle: '项目合作咨询',
   floatingContactDescription: '扫码添加项目顾问，获取项目资料、合作方式与预算建议。',
-  floatingContactEyebrow: 'DIRECT CONTACT',
+  floatingContactEyebrow: '直接联系',
   floatingContactAdminName: '傅先生AI项目顾问',
   floatingContactAdminTitle: '项目合作顾问',
   floatingContactBadge: '项目顾问',
@@ -68,6 +68,23 @@ const defaultSettings = {
   uiText: UI_TEXT_DEFAULTS,
   downloadRequireLead: false,
   downloadDailyLimit: 0
+};
+
+const LEGACY_UI_TEXT_MIGRATIONS = {
+  'brand.tagline': ['PROJECT & COOPERATION', 'AI项目 · 项目合作'],
+  'hero.featuredLabel': ['FEATURED PROJECT', '重点项目'],
+  'projects.kicker': ['PROJECT MATRIX', '项目目录'],
+  'projects.cardPrefix': ['PROJECT', '项目'],
+  'projects.sparseKicker': ['PROJECT ADVISORY', '合作建议'],
+  'statement.index': ['FUSHI / AI', '项目理念'],
+  'trust.kicker': ['RELIABLE DELIVERY', '交付保障'],
+  'detail.kicker': ['PROJECT PROFILE', '项目档案'],
+  'lead.kicker': ['DOWNLOAD ACCESS', '资料获取']
+};
+
+const LEGACY_SETTINGS_MIGRATIONS = {
+  contactSectionLabel: ['START A CONVERSATION', '合作咨询'],
+  floatingContactEyebrow: ['DIRECT CONTACT', '直接联系']
 };
 
 const categories = [
@@ -250,6 +267,9 @@ export function seedDatabase() {
   if (existingUiText) {
     try {
       const merged = mergeUiText(JSON.parse(existingUiText.value));
+      for (const [key, [legacyValue, nextValue]] of Object.entries(LEGACY_UI_TEXT_MIGRATIONS)) {
+        if (merged[key] === legacyValue) merged[key] = nextValue;
+      }
       run('UPDATE settings SET value = ?, updated_at = ? WHERE key = ?', [
         JSON.stringify(merged),
         timestamp,
@@ -261,6 +281,22 @@ export function seedDatabase() {
         timestamp,
         'uiText'
       ]);
+    }
+  }
+
+  for (const [key, [legacyValue, nextValue]] of Object.entries(LEGACY_SETTINGS_MIGRATIONS)) {
+    const row = one('SELECT value FROM settings WHERE key = ?', [key]);
+    if (!row) continue;
+    try {
+      if (JSON.parse(row.value) === legacyValue) {
+        run('UPDATE settings SET value = ?, updated_at = ? WHERE key = ?', [
+          JSON.stringify(nextValue),
+          timestamp,
+          key
+        ]);
+      }
+    } catch {
+      // 非 JSON 历史值保持原样，避免覆盖运营人员配置。
     }
   }
 

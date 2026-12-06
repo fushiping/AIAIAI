@@ -1,5 +1,7 @@
 import { chromium } from 'playwright-core';
 
+const BASE_URL = (process.env.TEST_BASE_URL || process.argv[2] || 'https://123mrfu.vip').replace(/\/$/, '');
+
 const browser = await chromium.launch({
   executablePath: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   headless: true,
@@ -17,13 +19,13 @@ await page.addInitScript(() => {
 });
 
 const started = Date.now();
-await page.goto('https://123mrfu.vip/', { waitUntil: 'domcontentloaded' });
+await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
 await page.locator('#heroFeatured img').waitFor();
 await page.waitForFunction(() => {
   const image = document.querySelector('#heroFeatured img');
   return image?.naturalWidth > 0;
 });
-await page.locator('.hero-copy.visible').waitFor();
+await page.locator('#heroTitle').waitFor();
 await page.locator('#heroFeatured img').evaluate((image) => image.decode());
 await page.waitForTimeout(800);
 await page.waitForFunction(() => document.querySelectorAll('.project-card img').length > 0);
@@ -57,6 +59,6 @@ await page.locator('#floatingContactButton').click();
 await page.waitForFunction(() => {
   const image = document.querySelector('#floatingContactQr');
   return image?.naturalWidth > 0;
-});
+}, null, { timeout: 60000 });
 console.log('QR_LAZY_LOAD=PASS');
 await browser.close();

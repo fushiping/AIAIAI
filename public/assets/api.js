@@ -9,7 +9,7 @@ export class ApiError extends Error {
 
 const appBasePath = (() => {
   const modulePath = new URL(import.meta.url).pathname;
-  const assetsIndex = modulePath.lastIndexOf('/assets/api.js');
+  const assetsIndex = modulePath.lastIndexOf('/assets/');
   return assetsIndex >= 0 ? `${modulePath.slice(0, assetsIndex)}/` : '/';
 })();
 

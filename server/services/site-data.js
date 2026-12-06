@@ -1,7 +1,5 @@
-import fs from 'node:fs';
 import { all, getSettings, one } from '../db.js';
 import { projectMeta, projectSelect } from '../utils.js';
-import { resolveStoragePath } from './storage.js';
 
 export function getPublicSiteData() {
   const settings = getSettings();
@@ -33,37 +31,6 @@ export function getPublicSiteData() {
   };
 }
 
-function imageDataUri(url, maxBytes = 250 * 1024) {
-  if (!String(url || '').startsWith('/media/covers/')) return '';
-  try {
-    const storageKey = String(url).replace(/^\/media\//, '');
-    const filePath = resolveStoragePath(storageKey);
-    const stat = fs.statSync(filePath);
-    if (stat.size > maxBytes) return '';
-    const extension = filePath.slice(filePath.lastIndexOf('.')).toLowerCase();
-    const mimeType = extension === '.webp'
-      ? 'image/webp'
-      : extension === '.png'
-        ? 'image/png'
-        : extension === '.jpg' || extension === '.jpeg'
-          ? 'image/jpeg'
-          : '';
-    if (!mimeType) return '';
-    return `data:${mimeType};base64,${fs.readFileSync(filePath).toString('base64')}`;
-  } catch {
-    return '';
-  }
-}
-
 export function getInitialSiteData() {
-  const data = getPublicSiteData();
-  const featuredId = Number(data.settings.featuredProjectId || 0);
-  const featured = data.projects.find((project) => project.id === featuredId) || data.projects[0];
-  if (featured) {
-    data.featuredImageData = imageDataUri(featured.coverMediumUrl || featured.coverUrl);
-  }
-  for (const project of data.projects.slice(0, 3)) {
-    project.cardImageData = imageDataUri(project.coverCardUrl || project.coverUrl, 80 * 1024);
-  }
-  return data;
+  return getPublicSiteData();
 }

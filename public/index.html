@@ -4,14 +4,18 @@
   <meta charset="UTF-8">
   <base href="__APP_BASE__">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#081a2f">
+  <meta name="theme-color" content="#f6f3ec">
   <meta name="description" content="傅先生AI项目VIP，精选可落地、可合作、可持续迭代的AI项目与数字化解决方案。">
   <title>傅先生AI项目VIP｜AI项目合作与项目资源平台</title>
+  <link rel="preload" as="image" href="__HERO_PRELOAD_URL__" fetchpriority="high">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/styles.css?v=20261114-projects1">
+  <style>__CRITICAL_CSS__</style>
+  <link id="siteStyles" rel="stylesheet" href="assets/styles.min.css?v=20261206-official2" media="print">
+  <noscript><link rel="stylesheet" href="assets/styles.min.css?v=20261206-official2"></noscript>
+  <script defer src="assets/styles-loader.min.js?v=20261206-official2"></script>
 </head>
 <body>
-  <div id="initialSiteData" data-payload="__INITIAL_SITE_DATA__" hidden></div>
+  <script id="initialSiteData" type="application/json">__INITIAL_SITE_DATA__</script>
   <a class="skip-link" href="#main" data-content-key="global.skipLink">跳至主要内容</a>
 
   <header class="site-header" id="siteHeader">
@@ -22,12 +26,13 @@
         </span>
         <span class="brand-copy">
           <strong class="brand-text">傅先生AI项目VIP</strong>
-          <small data-content-key="brand.tagline">PROJECT &amp; COOPERATION</small>
+          <small data-content-key="brand.tagline">AI项目 · 项目合作</small>
         </span>
       </a>
 
       <nav class="desktop-nav" aria-label="主导航">
         <a href="#projects" data-content-key="nav.projects">全部项目</a>
+        <a href="#owner" data-content-key="nav.owner">个人专区</a>
         <a href="#categories" data-category-link data-content-key="nav.categories">项目分类</a>
         <a href="#trust" data-content-key="nav.trust">合作保障</a>
         <a href="#contact" data-content-key="nav.contact">合作咨询</a>
@@ -44,6 +49,7 @@
     </div>
     <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航">
       <a href="#projects" data-content-key="nav.projects">全部项目</a>
+      <a href="#owner" data-content-key="nav.owner">个人专区</a>
       <a href="#categories" data-content-key="nav.categories">项目分类</a>
       <a href="#trust" data-content-key="nav.trust">合作保障</a>
       <a href="#contact" data-content-key="nav.contact">合作咨询</a>
@@ -52,11 +58,8 @@
 
   <main id="main">
     <section class="hero" id="top">
-      <div class="hero-grid-lines" aria-hidden="true"></div>
-      <div class="hero-glow hero-glow-one" aria-hidden="true"></div>
-      <div class="hero-glow hero-glow-two" aria-hidden="true"></div>
       <div class="container hero-layout">
-        <div class="hero-copy reveal">
+        <div class="hero-copy">
           <div class="eyebrow">
             <span class="eyebrow-dot"></span>
             <span id="heroEyebrow">精选 AI 项目 · 可信赖的落地伙伴</span>
@@ -81,12 +84,10 @@
           </ul>
         </div>
 
-        <div class="hero-visual reveal reveal-delay">
-          <div class="visual-orbit orbit-one" aria-hidden="true"></div>
-          <div class="visual-orbit orbit-two" aria-hidden="true"></div>
+        <div class="hero-visual">
           <div class="hero-project-panel" id="heroFeatured">
             <div class="panel-topline">
-              <span data-content-key="hero.featuredLabel">FEATURED PROJECT</span>
+              <span data-content-key="hero.featuredLabel">重点项目</span>
               <span class="live-state"><i aria-hidden="true"></i> <b data-content-key="hero.featuredStatus">已上架</b></span>
             </div>
             <div class="panel-cover">
@@ -121,7 +122,7 @@
         </div>
       </div>
 
-      <div class="container metrics-bar reveal">
+      <div class="container metrics-bar">
         <div class="metric-item">
           <strong id="metricProjects">—</strong>
           <span data-content-key="hero.metricProjectsLabel">精选上架项目</span>
@@ -143,11 +144,50 @@
       </div>
     </section>
 
+    <section class="owner-section" id="owner" aria-labelledby="ownerTitle">
+      <div class="container owner-layout">
+        <div class="owner-profile">
+          <span class="owner-seal" aria-hidden="true">傅</span>
+          <span class="owner-label" data-content-key="owner.label">项目主理人</span>
+          <h2 id="ownerName" data-content-key="owner.name">傅先生</h2>
+          <p data-content-key="owner.role">围绕真实业务场景，筛选、整理并持续维护可落地、可交付的 AI 项目与数字化方案。</p>
+          <a class="owner-contact" href="#contact">
+            <span data-content-key="owner.contactAction">沟通项目需求</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg>
+          </a>
+        </div>
+        <div class="owner-main">
+          <div class="owner-heading">
+            <span data-content-key="owner.kicker">个人项目专区</span>
+            <h3 id="ownerTitle" data-content-key="owner.title">把项目做成能持续运行的方案</h3>
+          </div>
+          <p class="owner-summary" data-content-key="owner.summary">这里展示的不是临时概念，而是经过业务梳理、资料整理与交付验证的项目方向。每个项目都明确能力边界、适用场景和合作方式。</p>
+          <div class="owner-principles">
+            <article>
+              <span>01</span>
+              <h4 data-content-key="owner.principle1Title">真实场景</h4>
+              <p data-content-key="owner.principle1Text">从经营问题出发，明确项目解决的问题、适用对象与能力边界。</p>
+            </article>
+            <article>
+              <span>02</span>
+              <h4 data-content-key="owner.principle2Title">完整交付</h4>
+              <p data-content-key="owner.principle2Text">同步整理功能说明、交付资料、使用方式和后续维护路径。</p>
+            </article>
+            <article>
+              <span>03</span>
+              <h4 data-content-key="owner.principle3Title">持续维护</h4>
+              <p data-content-key="owner.principle3Text">内容与项目资料由后台统一维护，随业务变化持续更新。</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section projects-section" id="projects">
       <div class="container">
         <div class="section-heading projects-heading">
           <div class="projects-heading-copy">
-            <div class="section-kicker"><span data-content-key="projects.index">01</span> <b data-content-key="projects.kicker">PROJECT MATRIX</b></div>
+            <div class="section-kicker"><span data-content-key="projects.index">01</span> <b data-content-key="projects.kicker">项目目录</b></div>
             <h2><span data-content-key="projects.headingMain">找到适合你业务的</span><br><em data-content-key="projects.headingAccent">下一套增长工具</em></h2>
           </div>
           <div class="projects-heading-aside">
@@ -203,7 +243,7 @@
       <div class="container">
         <div class="section-heading trust-heading">
           <div>
-            <div class="section-kicker light"><span data-content-key="trust.index">02</span> <b data-content-key="trust.kicker">RELIABLE DELIVERY</b></div>
+            <div class="section-kicker light"><span data-content-key="trust.index">02</span> <b data-content-key="trust.kicker">交付保障</b></div>
             <h2 id="trustHeading">把不确定，<br>变成可验证的每一步</h2>
           </div>
           <p id="trustSubtitle">我们更关注项目是否适合你的业务，以及上线之后能否持续产生价值。</p>
@@ -255,7 +295,7 @@
       <div class="container">
         <div class="contact-shell">
           <div class="contact-info">
-            <div class="section-kicker gold"><span id="contactSectionIndex">03</span> <b id="contactSectionLabel">START A CONVERSATION</b></div>
+            <div class="section-kicker gold"><span id="contactSectionIndex">03</span> <b id="contactSectionLabel">合作咨询</b></div>
             <span class="contact-eyebrow" id="contactEyebrow">开启合作</span>
             <h2 id="contactTitle">先聊聊你的业务，<br>再决定下一步</h2>
             <p id="contactSubtitle">留下联系方式和核心需求，我们会尽快与你沟通项目适配度、交付方式与预算范围。</p>
@@ -359,6 +399,7 @@
       </div>
       <div class="footer-links">
         <a href="#projects" data-content-key="footer.projects">项目中心</a>
+        <a href="#owner" data-content-key="nav.owner">个人专区</a>
         <a href="#trust" data-content-key="footer.trust">合作保障</a>
         <a href="#contact" data-content-key="footer.contact">合作咨询</a>
       </div>
@@ -381,7 +422,7 @@
       <div class="detail-content">
         <div class="detail-heading">
           <div>
-            <span class="detail-kicker" data-content-key="detail.kicker">PROJECT PROFILE</span>
+            <span class="detail-kicker" data-content-key="detail.kicker">项目档案</span>
             <h2 id="detailTitle">项目名称</h2>
             <p id="detailSlogan">项目简介</p>
           </div>
@@ -460,7 +501,7 @@
     <div class="lead-icon">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 19h14"/></svg>
     </div>
-    <span class="lead-kicker" data-content-key="lead.kicker">DOWNLOAD ACCESS</span>
+    <span class="lead-kicker" data-content-key="lead.kicker">资料获取</span>
     <h3 id="leadDialogTitle" data-content-key="lead.title">留下联系方式，获取项目资料</h3>
     <p><span data-content-key="lead.descriptionBefore">为便于向你提供适配说明与后续支持，请填写基本信息。提交后将自动开始下载</span> <strong id="leadFileName" data-content-key="lead.fileFallback">文件</strong><span data-content-key="lead.descriptionAfter">。</span></p>
     <form id="leadForm" novalidate>
@@ -501,7 +542,7 @@
     </button>
     <div class="contact-qr-dialog-body">
       <div class="qr-dialog-heading">
-        <span id="floatingContactEyebrow">DIRECT CONTACT</span>
+        <span id="floatingContactEyebrow">直接联系</span>
         <h2 id="floatingContactTitle">项目合作咨询</h2>
         <p id="floatingContactDescription">扫码添加项目顾问，获取项目资料、合作方式与预算建议。</p>
       </div>
@@ -530,6 +571,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
 
-  <script type="module" src="assets/app.js?v=20261114-projects1"></script>
+  <script type="module" src="assets/app.bundle.js?v=20261206-official2" fetchpriority="low"></script>
 </body>
 </html>
