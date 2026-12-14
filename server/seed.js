@@ -110,8 +110,8 @@ const defaultSettings = {
   claimPosterTitle: '视频同款资料领取完整海报',
   claimPosterHint: '长图可保存或分享，点击下方按钮下载原图。',
   claimPosterDownload: '保存领取海报',
-  claimQrUrl: '/assets/claim/qr-fujingheng.png',
-  claimAvatarUrl: '/assets/claim/avatar-fujingheng.jpg',
+  claimQrUrl: '/assets/claim/qr-fujingheng-display.png',
+  claimAvatarUrl: '/assets/claim/avatar-fujingheng.webp',
   claimPosterUrl: '/assets/claim/poster.png',
   claimPosterPreviewUrl: '/assets/claim/poster-preview.webp',
   uiText: UI_TEXT_DEFAULTS,
@@ -134,6 +134,12 @@ const LEGACY_UI_TEXT_MIGRATIONS = {
 const LEGACY_SETTINGS_MIGRATIONS = {
   contactSectionLabel: ['START A CONVERSATION', '合作咨询'],
   floatingContactEyebrow: ['DIRECT CONTACT', '直接联系']
+};
+
+// 仅替换仍在使用初始示例素材的站点，不覆盖管理员自行上传的图片。
+const LEGACY_CLAIM_ASSET_MIGRATIONS = {
+  claimQrUrl: ['/assets/claim/qr-fujingheng.png', '/assets/claim/qr-fujingheng-display.png'],
+  claimAvatarUrl: ['/assets/claim/avatar-fujingheng.jpg', '/assets/claim/avatar-fujingheng.webp']
 };
 
 const categories = [
@@ -346,6 +352,22 @@ export function seedDatabase() {
       }
     } catch {
       // 非 JSON 历史值保持原样，避免覆盖运营人员配置。
+    }
+  }
+
+  for (const [key, [legacyValue, nextValue]] of Object.entries(LEGACY_CLAIM_ASSET_MIGRATIONS)) {
+    const row = one('SELECT value FROM settings WHERE key = ?', [key]);
+    if (!row) continue;
+    try {
+      if (JSON.parse(row.value) === legacyValue) {
+        run('UPDATE settings SET value = ?, updated_at = ? WHERE key = ?', [
+          JSON.stringify(nextValue),
+          timestamp,
+          key
+        ]);
+      }
+    } catch {
+      // 非 JSON 或管理员已替换的地址保持原样。
     }
   }
 

@@ -108,6 +108,24 @@ function runAfterIdle(callback, timeout = 1200) {
   window.setTimeout(callback, Math.min(timeout, 900));
 }
 
+function preloadClaimAssets() {
+  const settings = state.settings;
+  if (!settings.claimEnabled) return;
+  const previewUrls = [
+    settings.claimAvatarUrl,
+    settings.claimQrUrl,
+    settings.claimPosterPreviewUrl
+  ];
+  for (const value of previewUrls) {
+    const url = safeLocalAsset(value);
+    if (!url) continue;
+    const image = new Image();
+    image.decoding = 'async';
+    if ('fetchPriority' in image) image.fetchPriority = 'low';
+    image.src = url;
+  }
+}
+
 async function init() {
   bindStaticEvents();
   setupNavigation();
@@ -121,6 +139,7 @@ async function init() {
     runAfterIdle(() => {
       trackVisit();
       connectLiveUpdates();
+      preloadClaimAssets();
     });
     window.setInterval(() => syncSiteData(), 60_000);
     document.addEventListener('visibilitychange', () => {

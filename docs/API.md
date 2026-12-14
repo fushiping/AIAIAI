@@ -301,8 +301,8 @@ data: {"reason":"settings-updated","at":"2026-10-31T13:00:00.000Z"}
   "claimAccountHint": "查找官方公众号：搜索“{account}”",
   "claimResources": ["视频同款AI提示词及使用指南", "视频对标SOP文档及思维导图"],
   "claimAudience": ["有自己的见解和独立思考的人"],
-  "claimQrUrl": "/assets/claim/qr-fujingheng.png",
-  "claimAvatarUrl": "/assets/claim/avatar-fujingheng.jpg",
+  "claimQrUrl": "/assets/claim/qr-fujingheng-display.png",
+  "claimAvatarUrl": "/assets/claim/avatar-fujingheng.webp",
   "claimPosterUrl": "/assets/claim/poster.png",
   "claimPosterPreviewUrl": "/assets/claim/poster-preview.webp"
 }
