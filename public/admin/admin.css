@@ -3750,6 +3750,35 @@ svg {
   }
 }
 
+.claim-image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.widget-image-preview.poster {
+  padding: 5px 10px;
+  background:
+    linear-gradient(135deg, rgba(31, 106, 83, 0.045), transparent 58%),
+    var(--white);
+}
+
+.widget-image-preview.poster img {
+  width: auto;
+  height: 176px;
+  max-width: 100%;
+  border-radius: 5px;
+  object-fit: contain;
+  box-shadow: 0 8px 20px rgba(22, 60, 44, 0.14);
+}
+
+@media (max-width: 720px) {
+  .claim-image-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

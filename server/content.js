@@ -18,6 +18,7 @@ export const UI_TEXT_SCHEMA = [
       field('nav.projects', '导航：全部项目', { max: 30 }),
       field('nav.owner', '导航：个人项目专区', { max: 30 }),
       field('nav.categories', '导航：项目分类', { max: 30 }),
+      field('nav.claim', '导航：资料领取', { max: 30 }),
       field('nav.trust', '导航：合作保障', { max: 30 }),
       field('nav.contact', '导航：合作咨询', { max: 30 }),
       field('nav.cta', '顶部合作按钮', { max: 30 })
@@ -194,6 +195,7 @@ export const UI_TEXT_SCHEMA = [
     fields: [
       field('footer.tagline', '品牌说明', { type: 'textarea', max: 200 }),
       field('footer.projects', '页脚项目链接', { max: 30 }),
+      field('footer.claim', '页脚资料领取链接', { max: 30 }),
       field('footer.trust', '页脚保障链接', { max: 30 }),
       field('footer.contact', '页脚咨询链接', { max: 30 })
     ]
@@ -214,6 +216,9 @@ export const UI_TEXT_SCHEMA = [
       field('messages.softwareUnavailable', '无软件包提示', { max: 100 }),
       field('messages.documentUnavailable', '无资料提示', { max: 100 }),
       field('messages.contactFailed', '咨询提交失败', { max: 120 }),
+      field('messages.claimCopied', '复制资料领取账号成功', { max: 120 }),
+      field('messages.claimCopyFailed', '复制资料领取账号失败', { max: 120 }),
+      field('messages.claimPosterStarted', '领取海报开始下载', { max: 120 }),
       field('messages.networkHint', '网络异常补充说明', { max: 160 }),
       field('messages.dataLoadFailed', '站点加载失败', { max: 120 }),
       field('messages.projectDataError', '项目加载失败标题', { max: 100 }),
@@ -244,6 +249,7 @@ export const UI_TEXT_DEFAULTS = Object.freeze({
   'nav.projects': '全部项目',
   'nav.owner': '个人专区',
   'nav.categories': '项目分类',
+  'nav.claim': '资料领取',
   'nav.trust': '合作保障',
   'nav.contact': '合作咨询',
   'nav.cta': '洽谈合作',
@@ -372,6 +378,7 @@ export const UI_TEXT_DEFAULTS = Object.freeze({
 
   'footer.tagline': '让优质 AI 项目被看见，也被真正用起来。',
   'footer.projects': '项目中心',
+  'footer.claim': '资料领取',
   'footer.trust': '合作保障',
   'footer.contact': '合作咨询',
 
@@ -386,6 +393,9 @@ export const UI_TEXT_DEFAULTS = Object.freeze({
   'messages.softwareUnavailable': '该项目暂未提供软件包',
   'messages.documentUnavailable': '该项目暂未提供资料文件',
   'messages.contactFailed': '提交失败，请稍后再试',
+  'messages.claimCopied': '已复制“{account}”，可前往微信搜索关注',
+  'messages.claimCopyFailed': '复制失败，请长按或手动搜索“{account}”',
+  'messages.claimPosterStarted': '领取海报已开始下载',
   'messages.networkHint': '请检查网络连接后刷新页面',
   'messages.dataLoadFailed': '页面数据加载失败，请刷新重试',
   'messages.projectDataError': '项目数据暂时未能加载',

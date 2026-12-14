@@ -88,6 +88,8 @@ let originalFeaturedProjectId = null;
 let widgetQrSettingChanged = false;
 let originalWidgetQrUrl = null;
 let uploadedWidgetPath = null;
+let claimSettingsChanged = false;
+let originalClaimSettings = null;
 
 try {
   const health = await publicClient.json('/api/public/health');
@@ -161,6 +163,44 @@ try {
   });
   widgetQrSettingChanged = false;
   pass('悬浮联系二维码上传与配置');
+
+  const claimSettings = (await admin.json('/api/admin/settings')).data;
+  originalClaimSettings = {
+    claimTitle: claimSettings.claimTitle,
+    claimAccountName: claimSettings.claimAccountName,
+    claimResources: claimSettings.claimResources,
+    claimAudience: claimSettings.claimAudience,
+    claimEnabled: claimSettings.claimEnabled
+  };
+  const liveClaimTitle = `验收资料领取-${Date.now().toString(36)}`;
+  claimSettingsChanged = true;
+  await admin.json('/api/admin/settings', {
+    method: 'PATCH',
+    json: {
+      claimEnabled: true,
+      claimTitle: liveClaimTitle,
+      claimAccountName: '验收账号',
+      claimResources: ['验收资料一', '验收资料二'],
+      claimAudience: ['验收人群一', '验收人群二']
+    }
+  });
+  const claimBootstrap = await publicClient.json('/api/public/bootstrap');
+  assert.equal(claimBootstrap.data.settings.claimTitle, liveClaimTitle);
+  assert.equal(claimBootstrap.data.settings.claimAccountName, '验收账号');
+  assert.deepEqual(claimBootstrap.data.settings.claimResources, ['验收资料一', '验收资料二']);
+  assert.deepEqual(claimBootstrap.data.settings.claimAudience, ['验收人群一', '验收人群二']);
+  assert.match(claimBootstrap.data.settings.claimPosterUrl, /^\/assets\/claim\//);
+  const invalidClaimImage = await admin.request('/api/admin/settings', {
+    method: 'PATCH',
+    json: { claimQrUrl: 'https://example.com/untrusted-qr.png' }
+  });
+  assert.equal(invalidClaimImage.response.status, 422);
+  await admin.json('/api/admin/settings', {
+    method: 'PATCH',
+    json: originalClaimSettings
+  });
+  claimSettingsChanged = false;
+  pass('资料领取配置、清单与图片地址校验');
 
   const suffix = Date.now().toString(36);
   const category = await admin.json('/api/admin/categories', {
@@ -544,5 +584,13 @@ try {
   } catch {}
   try {
     if (uploadedWidgetPath) await fs.unlink(uploadedWidgetPath);
+  } catch {}
+  try {
+    if (claimSettingsChanged && originalClaimSettings) {
+      await admin.json('/api/admin/settings', {
+        method: 'PATCH',
+        json: originalClaimSettings
+      });
+    }
   } catch {}
 }

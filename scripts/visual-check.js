@@ -136,6 +136,24 @@ try {
     (url) => new URL(document.querySelector('#floatingContactQr')?.src).pathname.endsWith(url),
     originalQrUrl
   );
+  const originalClaimAccount = settingsPayload.data.claimAccountName;
+  const liveClaimAccount = `傅景珩${Date.now() % 1000}`;
+  await desktop.context.request.patch(`${BASE_URL}/api/admin/settings`, {
+    data: { claimAccountName: liveClaimAccount }
+  });
+  await desktop.page.waitForFunction(
+    (name) => document.querySelector('#claimAccountName')?.textContent === name
+      && document.querySelector('[data-claim-field="claimNote"]')?.textContent.includes(name),
+    liveClaimAccount
+  );
+  await desktop.context.request.patch(`${BASE_URL}/api/admin/settings`, {
+    data: { claimAccountName: originalClaimAccount }
+  });
+  await desktop.page.waitForFunction(
+    (name) => document.querySelector('#claimAccountName')?.textContent === name
+      && document.querySelector('[data-claim-field="claimNote"]')?.textContent.includes(name),
+    originalClaimAccount
+  );
 
   const cardCount = await desktop.page.locator('.project-card:not(.skeleton-card)').count();
   if (cardCount < 1) throw new Error(`访客端项目卡片数量异常：${cardCount}`);
@@ -239,6 +257,55 @@ try {
   if (await desktop.page.locator('#projectDialog').getAttribute('open') !== null) {
     await desktop.page.locator('[data-close-project]').click();
   }
+
+  await desktop.page.locator('.desktop-nav a[href="#claim"]').click();
+  await desktop.page.locator('#claim').scrollIntoViewIfNeeded();
+  await desktop.page.waitForFunction(() => {
+    const image = document.querySelector('#claimQrImage');
+    return image?.naturalWidth > 0 && image?.naturalHeight > 0;
+  }, null, { timeout: 15000 });
+  const claimState = await desktop.page.locator('#claim').evaluate((section) => ({
+    hidden: section.hidden,
+    resources: section.querySelectorAll('#claimResourceList li').length,
+    audience: section.querySelectorAll('#claimAudienceList li').length,
+    posterPreload: section.querySelector('#claimPosterImage')?.getAttribute('src'),
+    title: section.querySelector('#claimTitle')?.textContent.replace(/\s+/g, '')
+  }));
+  if (claimState.hidden || claimState.resources !== 4 || claimState.audience !== 6) {
+    throw new Error(`资料领取专区内容异常：${JSON.stringify(claimState)}`);
+  }
+  if (claimState.posterPreload) {
+    throw new Error(`资料领取长海报不应在打开前加载：${claimState.posterPreload}`);
+  }
+  if (claimState.title !== '视频同款资料领取') {
+    throw new Error(`资料领取标题渲染异常：${claimState.title}`);
+  }
+  await desktop.page.locator('#claim').screenshot({ path: path.join(OUTPUT_DIR, 'public-claim.png') });
+  await desktop.page.locator('#claimCopyAccountButton').click();
+  const copyToastLocator = desktop.page.locator('#toastRegion .toast').filter({ hasText: /已复制|复制失败/ }).last();
+  await copyToastLocator.waitFor({ timeout: 5000 });
+  const copyToast = await copyToastLocator.textContent();
+  if (!/已复制|复制失败/.test(copyToast || '')) {
+    throw new Error(`资料领取复制反馈异常：${copyToast}`);
+  }
+  await desktop.page.locator('#claimPosterOpenButton').click();
+  await desktop.page.locator('#claimPosterDialog[open]').waitFor();
+  await desktop.page.waitForFunction(() => {
+    const image = document.querySelector('#claimPosterImage');
+    return image?.naturalWidth > 0 && image?.naturalHeight > 0;
+  }, null, { timeout: 20000 });
+  const posterViewer = await desktop.page.locator('#claimPosterScroll').evaluate((element) => ({
+    scrollbarWidth: getComputedStyle(element).scrollbarWidth,
+    scrollable: element.scrollHeight > element.clientHeight,
+    imageWidth: element.querySelector('img')?.naturalWidth
+  }));
+  if (!posterViewer.scrollable || posterViewer.scrollbarWidth !== 'none' || posterViewer.imageWidth !== 1242) {
+    throw new Error(`资料领取海报查看器异常：${JSON.stringify(posterViewer)}`);
+  }
+  await desktop.page.waitForTimeout(350);
+  await desktop.page.screenshot({ path: path.join(OUTPUT_DIR, 'public-claim-poster.png') });
+  await desktop.page.locator('#claimPosterDialog [data-close-claim-poster]').first().click();
+  await desktop.page.locator('#claimPosterDialog').waitFor({ state: 'hidden' });
   await desktop.context.close();
 
   const mobile = await createPage({ width: 390, height: 844 });
@@ -249,6 +316,18 @@ try {
   await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'public-mobile.png') });
   await mobile.page.locator('#mobileMenuButton').click();
   await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'public-mobile-menu.png') });
+  if (!await mobile.page.locator('#mobileNav a[data-claim-nav]').isVisible()) {
+    throw new Error('移动端导航未显示资料领取入口');
+  }
+  await mobile.page.locator('#mobileMenuButton').click();
+  await mobile.page.locator('#claim').scrollIntoViewIfNeeded();
+  await mobile.page.waitForFunction(() => {
+    const image = document.querySelector('#claimQrImage');
+    return image?.naturalWidth > 0 && image?.naturalHeight > 0;
+  }, null, { timeout: 15000 });
+  const mobileClaimOverflow = await mobile.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (mobileClaimOverflow > 1) throw new Error(`资料领取移动布局出现横向溢出：${mobileClaimOverflow}px`);
+  await mobile.page.locator('#claim').screenshot({ path: path.join(OUTPUT_DIR, 'public-mobile-claim.png') });
   await mobile.context.close();
 
   const admin = await createPage({ width: 1440, height: 1000 });
@@ -330,6 +409,53 @@ try {
   const textFieldCount = await admin.page.locator('[data-ui-key]').count();
   if (textFieldCount < 100) throw new Error(`全站文字字段数量异常：${textFieldCount}`);
   await admin.page.screenshot({ path: path.join(OUTPUT_DIR, 'admin-site-text.png') });
+  await admin.page.locator('[data-settings-tab="claim"]').click();
+  await admin.page.locator('.claim-image-grid').waitFor();
+  const claimAdminCards = await admin.page.locator('.claim-image-grid .widget-image-card').count();
+  const claimAdminFields = await admin.page.locator('#settingsForm [name^="claim"]').count();
+  if (claimAdminCards !== 3 || claimAdminFields < 25) {
+    throw new Error(`资料领取后台表单不完整：cards=${claimAdminCards}, fields=${claimAdminFields}`);
+  }
+  await admin.page.screenshot({ path: path.join(OUTPUT_DIR, 'admin-claim-settings.png') });
+  const claimSaveResponsePromise = admin.page.waitForResponse(
+    (response) => response.url().endsWith('/api/admin/settings')
+      && response.request().method() === 'PATCH'
+  );
+  await admin.page.locator('#settingsForm button[type="submit"]').click();
+  const claimSaveResponse = await claimSaveResponsePromise;
+  if (!claimSaveResponse.ok()) throw new Error(`资料领取后台保存失败：${claimSaveResponse.status()}`);
+  const originalClaimPoster = settingsPayload.data.claimPosterUrl;
+  const originalClaimPosterPreview = settingsPayload.data.claimPosterPreviewUrl;
+  let uploadedClaimPosterUrl = '';
+  try {
+    const claimPosterPatchPromise = admin.page.waitForResponse(
+      (response) => response.url().endsWith('/api/admin/settings')
+        && response.request().method() === 'PATCH'
+    );
+    await admin.page.locator('#claimPosterInput').setInputFiles({
+      name: 'claim-poster-test.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
+    });
+    const claimPosterPatch = await claimPosterPatchPromise;
+    if (!claimPosterPatch.ok()) throw new Error(`资料领取长海报上传后保存失败：${claimPosterPatch.status()}`);
+    const uploadedSettings = (await claimPosterPatch.json()).data;
+    uploadedClaimPosterUrl = uploadedSettings.claimPosterUrl;
+    if (!uploadedClaimPosterUrl.startsWith('/media/covers/')
+      || uploadedSettings.claimPosterPreviewUrl !== uploadedClaimPosterUrl) {
+      throw new Error(`资料领取长海报未同步写入缩略图地址：${uploadedClaimPosterUrl}`);
+    }
+  } finally {
+    await admin.context.request.patch(`${BASE_URL}/api/admin/settings`, {
+      data: {
+        claimPosterUrl: originalClaimPoster,
+        claimPosterPreviewUrl: originalClaimPosterPreview
+      }
+    });
+    if (uploadedClaimPosterUrl) {
+      await fs.unlink(path.join(ROOT_DIR, 'storage', 'covers', path.basename(uploadedClaimPosterUrl))).catch(() => {});
+    }
+  }
   await admin.page.locator('[data-settings-tab="widget"]').click();
   await admin.page.locator('.widget-image-card').first().waitFor();
   await admin.page.screenshot({ path: path.join(OUTPUT_DIR, 'admin-contact-widget.png') });

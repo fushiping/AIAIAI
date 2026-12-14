@@ -39,9 +39,14 @@ function renderMultiline(element, value) {
   });
 }
 
-function safeCover(value) {
+function safeLocalAsset(value, fallback = '') {
   const url = String(value || '');
-  return url.startsWith('/') && !url.startsWith('//') ? appPath(url) : appPath('/assets/favicon.svg');
+  if (url.startsWith('/') && !url.startsWith('//')) return appPath(url);
+  return fallback ? safeLocalAsset(fallback) : '';
+}
+
+function safeCover(value) {
+  return safeLocalAsset(value, '/assets/favicon.svg');
 }
 
 function safeExternalUrl(value) {
@@ -238,6 +243,7 @@ function applySiteContent() {
   setText('icpNumber', settings.icpNumber);
   applyUiText();
   renderFloatingContact();
+  renderClaim();
 
   const highlights = byId('heroHighlights');
   if (highlights) {
@@ -398,6 +404,121 @@ function renderFloatingContact() {
       adminImage.hidden = true;
       if (fallback) fallback.hidden = false;
     }
+  }
+}
+
+function renderClaim() {
+  const settings = state.settings;
+  const enabled = Boolean(settings.claimEnabled);
+  const section = byId('claim');
+  const posterDialog = byId('claimPosterDialog');
+  document.querySelectorAll('[data-claim-nav]').forEach((element) => {
+    element.hidden = !enabled;
+  });
+  if (section) section.hidden = !enabled;
+  const mobileNav = byId('mobileNav');
+  if (mobileNav) mobileNav.style.setProperty('--mobile-nav-count', enabled ? '6' : '5');
+  if (!enabled) {
+    if (posterDialog?.open) posterDialog.close();
+    return;
+  }
+
+  const accountName = String(settings.claimAccountName || '傅景珩').trim() || '傅景珩';
+  const templateValues = { account: accountName };
+  document.querySelectorAll('[data-claim-field]').forEach((element) => {
+    const key = element.dataset.claimField;
+    if (!key) return;
+    element.textContent = applyUiTemplate(settings[key] ?? '', templateValues);
+  });
+  document.querySelectorAll('[data-claim-multiline]').forEach((element) => {
+    const key = element.dataset.claimMultiline;
+    if (!key) return;
+    renderMultiline(element, applyUiTemplate(settings[key] ?? '', templateValues));
+  });
+
+  const resources = Array.isArray(settings.claimResources)
+    ? settings.claimResources.map((item) => String(item || '').trim()).filter(Boolean)
+    : [];
+  const resourceList = byId('claimResourceList');
+  if (resourceList) {
+    resourceList.innerHTML = resources.map((item, index) => `
+      <li><span>${String(index + 1).padStart(2, '0')}</span><strong>${escapeHtml(item)}</strong></li>
+    `).join('');
+    const resourceBlock = resourceList.closest('.claim-resource-block');
+    if (resourceBlock) resourceBlock.hidden = resources.length === 0;
+  }
+
+  const audience = Array.isArray(settings.claimAudience)
+    ? settings.claimAudience.map((item) => String(item || '').trim()).filter(Boolean)
+    : [];
+  const audienceList = byId('claimAudienceList');
+  if (audienceList) {
+    audienceList.innerHTML = audience.map((item) => `
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-9"/></svg>
+        <span>${escapeHtml(item)}</span>
+      </li>
+    `).join('');
+    const audienceBlock = audienceList.closest('.claim-audience');
+    if (audienceBlock) audienceBlock.hidden = audience.length === 0;
+  }
+
+  const avatarImage = byId('claimAvatarImage');
+  const avatarFallback = byId('claimAvatarFallback');
+  const avatarUrl = safeLocalAsset(settings.claimAvatarUrl);
+  if (avatarFallback) avatarFallback.textContent = accountName.slice(0, 1);
+  if (avatarImage) {
+    if (avatarUrl) {
+      avatarImage.src = avatarUrl;
+      avatarImage.alt = `${accountName}头像`;
+      avatarImage.hidden = false;
+      if (avatarFallback) avatarFallback.hidden = true;
+    } else {
+      avatarImage.removeAttribute('src');
+      avatarImage.hidden = true;
+      if (avatarFallback) avatarFallback.hidden = false;
+    }
+  }
+
+  const qrImage = byId('claimQrImage');
+  if (qrImage) {
+    qrImage.src = safeLocalAsset(settings.claimQrUrl, '/assets/contact-qr-placeholder.svg');
+    qrImage.alt = `${accountName}微信二维码`;
+  }
+
+  const posterUrl = safeLocalAsset(settings.claimPosterUrl);
+  document.querySelectorAll('[data-claim-poster-action]').forEach((element) => {
+    element.hidden = !posterUrl;
+  });
+  const posterPreviewImage = byId('claimPosterPreviewImage');
+  if (posterPreviewImage) {
+    if (posterUrl) {
+      posterPreviewImage.src = safeLocalAsset(settings.claimPosterPreviewUrl) || posterUrl;
+      posterPreviewImage.alt = `${accountName}资料领取长海报预览`;
+    } else {
+      posterPreviewImage.removeAttribute('src');
+    }
+  }
+  document.querySelectorAll('[data-claim-poster-open]').forEach((button) => {
+    button.setAttribute('aria-label', settings.claimPosterOpen || '查看完整领取海报');
+  });
+  if (!posterUrl) {
+    if (posterDialog?.open) posterDialog.close();
+    return;
+  }
+  const extensionMatch = posterUrl.match(/\.([a-z0-9]+)(?:[?#]|$)/i);
+  const extension = ['png', 'jpg', 'jpeg', 'webp'].includes(String(extensionMatch?.[1] || '').toLowerCase())
+    ? extensionMatch[1].toLowerCase()
+    : 'png';
+  document.querySelectorAll('[data-claim-download]').forEach((link) => {
+    link.href = posterUrl;
+    link.setAttribute('download', `傅先生AI项目VIP-视频同款资料领取.${extension}`);
+  });
+  const posterImage = byId('claimPosterImage');
+  if (posterImage) {
+    posterImage.dataset.posterUrl = posterUrl;
+    posterImage.alt = `${accountName}资料领取完整海报`;
+    if (posterDialog?.open && posterImage.getAttribute('src') !== posterUrl) posterImage.src = posterUrl;
   }
 }
 
@@ -823,6 +944,58 @@ async function submitConsultation(form, options = {}) {
   }
 }
 
+function fallbackCopyText(value) {
+  const input = document.createElement('textarea');
+  input.value = value;
+  input.setAttribute('readonly', '');
+  input.style.position = 'fixed';
+  input.style.top = '0';
+  input.style.left = '-9999px';
+  input.style.opacity = '0';
+  document.body.append(input);
+  input.focus();
+  input.select();
+  input.setSelectionRange(0, input.value.length);
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  input.remove();
+  return copied;
+}
+
+async function copyClaimAccount() {
+  const accountName = String(state.settings.claimAccountName || '傅景珩').trim() || '傅景珩';
+  let copied = false;
+  try {
+    if (window.isSecureContext && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(accountName);
+      copied = true;
+    }
+  } catch {
+    copied = false;
+  }
+  if (!copied) copied = fallbackCopyText(accountName);
+  const message = applyUiTemplate(
+    uiText(copied ? 'messages.claimCopied' : 'messages.claimCopyFailed'),
+    { account: accountName }
+  );
+  toast(message, copied ? 'success' : 'error', 4200);
+}
+
+function openClaimPoster() {
+  const posterUrl = safeLocalAsset(state.settings.claimPosterUrl);
+  const dialog = byId('claimPosterDialog');
+  const image = byId('claimPosterImage');
+  const scroll = byId('claimPosterScroll');
+  if (!posterUrl || !dialog || !image) return;
+  if (image.getAttribute('src') !== posterUrl) image.src = posterUrl;
+  if (!dialog.open) dialog.showModal();
+  if (scroll) scroll.scrollTop = 0;
+}
+
 function bindStaticEvents() {
   byId('projectGrid')?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-open-project]');
@@ -848,6 +1021,9 @@ function bindStaticEvents() {
   });
   document.querySelectorAll('[data-close-contact-qr]').forEach((button) => {
     button.addEventListener('click', () => byId('contactQrDialog').close());
+  });
+  document.querySelectorAll('[data-close-claim-poster]').forEach((button) => {
+    button.addEventListener('click', () => byId('claimPosterDialog').close());
   });
 
   for (const dialog of document.querySelectorAll('dialog')) {
@@ -889,6 +1065,15 @@ function bindStaticEvents() {
     const dialog = byId('contactQrDialog');
     if (!dialog.open) dialog.showModal();
     document.body.classList.add('dialog-open');
+  });
+  byId('claimCopyAccountButton')?.addEventListener('click', copyClaimAccount);
+  document.querySelectorAll('[data-claim-poster-open]').forEach((button) => {
+    button.addEventListener('click', openClaimPoster);
+  });
+  document.querySelectorAll('[data-claim-download]').forEach((link) => {
+    link.addEventListener('click', () => {
+      toast(uiText('messages.claimPosterStarted'), 'success', 3600);
+    });
   });
 
   byId('contactForm')?.addEventListener('submit', async (event) => {
@@ -951,6 +1136,7 @@ function setupNavigation() {
   const sectionMap = new Map([
     ['projects', document.querySelector('.desktop-nav a[href="#projects"]')],
     ['owner', document.querySelector('.desktop-nav a[href="#owner"]')],
+    ['claim', document.querySelector('.desktop-nav a[href="#claim"]')],
     ['trust', document.querySelector('.desktop-nav a[href="#trust"]')],
     ['contact', document.querySelector('.desktop-nav a[href="#contact"]')]
   ]);

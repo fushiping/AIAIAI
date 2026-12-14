@@ -162,7 +162,7 @@ data: {"reason":"settings-updated","at":"2026-10-31T13:00:00.000Z"}
 | `DELETE` | `/api/admin/projects/:id` | 删除项目与关联文件 |
 | `POST` | `/api/admin/projects/batch` | 批量上架/下架/删除 |
 | `POST` | `/api/admin/upload/cover` | 上传 JPG/PNG/WEBP 项目封面 |
-| `POST` | `/api/admin/upload/widget-image` | 上传悬浮联系二维码或管理员标识，需要 `settings` 权限 |
+| `POST` | `/api/admin/upload/widget-image` | 上传悬浮联系图片、资料领取二维码、头像或长海报，需要 `settings` 权限 |
 | `POST` | `/api/admin/projects/:projectId/files` | 上传软件或资料文件 |
 | `POST` | `/api/admin/projects/:projectId/links` | 新增 HTTP/HTTPS 外部跳转链接 |
 
@@ -290,6 +290,25 @@ data: {"reason":"settings-updated","at":"2026-10-31T13:00:00.000Z"}
 ```
 
 图片上传接口使用 `multipart/form-data`，字段名为 `file`。上传完成后将返回 URL 写入对应设置字段，SSE 会立即通知当前访客页面更新。
+
+资料领取配置字段：
+
+```json
+{
+  "claimEnabled": true,
+  "claimTitle": "视频同款\n资料领取",
+  "claimAccountName": "傅景珩",
+  "claimAccountHint": "查找官方公众号：搜索“{account}”",
+  "claimResources": ["视频同款AI提示词及使用指南", "视频对标SOP文档及思维导图"],
+  "claimAudience": ["有自己的见解和独立思考的人"],
+  "claimQrUrl": "/assets/claim/qr-fujingheng.png",
+  "claimAvatarUrl": "/assets/claim/avatar-fujingheng.jpg",
+  "claimPosterUrl": "/assets/claim/poster.png",
+  "claimPosterPreviewUrl": "/assets/claim/poster-preview.webp"
+}
+```
+
+`claimResources` 最多 8 项、`claimAudience` 最多 10 项；部分领取提示支持 `{account}` 动态变量，会替换为 `claimAccountName`。`claimPosterPreviewUrl` 只用于领取专区内的轻量缩略图，`claimPosterUrl` 仅在访客主动打开完整海报或点击保存时加载。图片字段只接受站内根路径，替换图片可通过 `/api/admin/upload/widget-image` 上传后写入对应字段。
 
 ### 全站公共文字
 

@@ -1726,6 +1726,7 @@ async function renderSettingsView(token) {
     <div class="settings-tabs">
       <button class="${currentTab === 'content' ? 'active' : ''}" type="button" data-settings-tab="content">首页文案</button>
       <button class="${currentTab === 'site' ? 'active' : ''}" type="button" data-settings-tab="site">站点信息</button>
+      <button class="${currentTab === 'claim' ? 'active' : ''}" type="button" data-settings-tab="claim">资料领取</button>
       <button class="${currentTab === 'widget' ? 'active' : ''}" type="button" data-settings-tab="widget">悬浮联系</button>
       <button class="${currentTab === 'text' ? 'active' : ''}" type="button" data-settings-tab="text">全站文字</button>
       <button class="${currentTab === 'download' ? 'active' : ''}" type="button" data-settings-tab="download">下载规则</button>
@@ -1802,6 +1803,142 @@ function settingsTabContent(tab) {
         </div>
         <div class="settings-form-actions">
           <button class="primary-button" type="submit"><span class="button-label">保存下载规则</span><span class="button-loading" hidden>正在保存...</span></button>
+        </div>
+      </form>
+    `;
+  }
+  if (tab === 'claim') {
+    return `
+      <form id="settingsForm">
+        <div class="settings-section-title"><b>礼</b><div><h3>资料领取中心</h3><p>访客端独立领取专区、导航入口、二维码与完整长海报</p></div></div>
+        <label class="switch-field padded widget-switch">
+          <span>前台显示状态</span>
+          <span class="switch-row">
+            <input type="checkbox" name="claimEnabled" ${settings.claimEnabled ? 'checked' : ''}>
+            <i></i>
+            <span><strong>显示资料领取入口</strong><small>关闭后导航、首页领取专区与海报弹层全部隐藏</small></span>
+          </span>
+        </label>
+
+        <div class="claim-image-grid">
+          <div class="widget-image-card">
+            <div class="widget-image-card-head"><div><strong>领取二维码</strong><small>建议清晰正方形图片，不超过 5MB</small></div><span>QR CODE</span></div>
+            <input type="hidden" name="claimQrUrl" id="claimQrUrl" value="${escapeHtml(settings.claimQrUrl || '')}">
+            <div class="widget-image-preview qr">
+              <img id="claimQrPreview" src="${escapeHtml(appPath(settings.claimQrUrl || '/assets/contact-qr-placeholder.svg'))}" alt="领取二维码预览">
+            </div>
+            <div class="widget-image-actions">
+              <label class="small-button primary">
+                <input type="file" id="claimQrInput" accept=".jpg,.jpeg,.png,.webp" hidden>
+                <span>上传 / 替换</span>
+              </label>
+              <button class="small-button" type="button" data-remove-claim-image="qr">清除</button>
+            </div>
+          </div>
+          <div class="widget-image-card">
+            <div class="widget-image-card-head"><div><strong>账号头像</strong><small>显示在领取专区品牌行，为空时显示名称首字</small></div><span>AVATAR</span></div>
+            <input type="hidden" name="claimAvatarUrl" id="claimAvatarUrl" value="${escapeHtml(settings.claimAvatarUrl || '')}">
+            <div class="widget-image-preview admin">
+              <img id="claimAvatarPreview" src="${escapeHtml(appPath(settings.claimAvatarUrl || '/assets/admin-emblem.svg'))}" alt="领取账号头像预览">
+            </div>
+            <div class="widget-image-actions">
+              <label class="small-button primary">
+                <input type="file" id="claimAvatarInput" accept=".jpg,.jpeg,.png,.webp" hidden>
+                <span>上传 / 替换</span>
+              </label>
+              <button class="small-button" type="button" data-remove-claim-image="avatar">清除</button>
+            </div>
+          </div>
+          <div class="widget-image-card">
+            <div class="widget-image-card-head"><div><strong>资料领取长海报</strong><small>点击“查看完整领取海报”后按需加载，支持 JPG / PNG / WEBP</small></div><span>POSTER</span></div>
+            <input type="hidden" name="claimPosterUrl" id="claimPosterUrl" value="${escapeHtml(settings.claimPosterUrl || '')}">
+            <input type="hidden" name="claimPosterPreviewUrl" id="claimPosterPreviewUrl" value="${escapeHtml(settings.claimPosterPreviewUrl || settings.claimPosterUrl || '')}">
+            <div class="widget-image-preview poster">
+              <img id="claimPosterPreview" src="${escapeHtml(appPath(settings.claimPosterPreviewUrl || settings.claimPosterUrl || '/assets/favicon.svg'))}" alt="资料领取长海报预览">
+            </div>
+            <div class="widget-image-actions">
+              <label class="small-button primary">
+                <input type="file" id="claimPosterInput" accept=".jpg,.jpeg,.png,.webp" hidden>
+                <span>上传 / 替换</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="site-text-note">
+          文案中的 <code>{account}</code> 会自动替换为下方填写的“公众号名称”，便于统一修改名称与提示语。
+        </div>
+
+        <div class="widget-copy-section">
+          <div class="settings-section-title"><b>01</b><div><h3>标题与资料清单</h3><p>领取专区首屏标题、介绍与资料明细</p></div></div>
+          <div class="form-grid two">
+            ${settingInput('专区眉题', 'claimEyebrow', settings.claimEyebrow, '例如：专属资料 · 免费领取')}
+            ${settingInput('免费领取徽标', 'claimBadge', settings.claimBadge, '例如：免费领取同款资料')}
+          </div>
+          ${settingInput('品牌行说明', 'claimBrandLine', settings.claimBrandLine, '例如：傅景珩互联网｜工具类软件 / 实用工具 / 效率软件')}
+          ${settingTextarea('主标题', 'claimTitle', settings.claimTitle, '可使用换行控制两行主标题')}
+          ${settingTextarea('引导介绍', 'claimSubtitle', settings.claimSubtitle, '简要说明资料内容与领取方式')}
+          <div class="form-grid two">
+            ${settingInput('资料清单序号', 'claimResourcesIndex', settings.claimResourcesIndex, '例如：01')}
+            ${settingInput('资料清单标题', 'claimResourcesTitle', settings.claimResourcesTitle, '例如：资料内容')}
+          </div>
+          <label class="admin-field">
+            <span>资料清单</span>
+            <textarea name="claimResources" rows="5">${escapeHtml((settings.claimResources || []).join('\n'))}</textarea>
+            <small>每行一项，最多 8 项；每一项会按 01、02…自动编号</small>
+          </label>
+        </div>
+
+        <div class="widget-copy-section">
+          <div class="settings-section-title"><b>02</b><div><h3>资料组合与领取方式</h3><p>组合说明、二维码提示、公众号名称及弹窗素材说明</p></div></div>
+          <div class="form-grid two">
+            ${settingInput('资料组合眉题', 'claimSplitEyebrow', settings.claimSplitEyebrow, '例如：资料组合')}
+            ${settingInput('组合一标题', 'claimSplitTitleOne', settings.claimSplitTitleOne, '例如：同款资料')}
+            ${settingInput('组合二标题', 'claimSplitTitleTwo', settings.claimSplitTitleTwo, '例如：对标文档')}
+          </div>
+          <div class="form-grid two">
+            ${settingTextarea('组合一说明', 'claimSplitTextOne', settings.claimSplitTextOne, '可使用换行分成两行')}
+            ${settingTextarea('组合二说明', 'claimSplitTextTwo', settings.claimSplitTextTwo, '可使用换行分成两行')}
+          </div>
+          <div class="form-grid two">
+            ${settingInput('领取方式眉题', 'claimMethodEyebrow', settings.claimMethodEyebrow, '例如：领取方式')}
+            ${settingInput('领取动作标题', 'claimMethodTitle', settings.claimMethodTitle, '例如：三连+评论')}
+            ${settingInput('公众号标签', 'claimAccountLabel', settings.claimAccountLabel, '例如：官方公众号')}
+            ${settingInput('公众号名称', 'claimAccountName', settings.claimAccountName, '例如：傅景珩')}
+          </div>
+          ${settingTextarea('领取动作说明', 'claimMethodDescription', settings.claimMethodDescription, '支持 {account} 动态替换公众号名称')}
+          <div class="form-grid two">
+            ${settingInput('二维码下方提示', 'claimQrHint', settings.claimQrHint, '例如：微信扫码添加')}
+            ${settingInput('复制按钮文字', 'claimCopyAccount', settings.claimCopyAccount, '例如：复制名称')}
+          </div>
+          ${settingInput('公众号引导文字', 'claimAccountHint', settings.claimAccountHint, '支持 {account} 动态替换公众号名称')}
+          ${settingInput('添加频繁提示', 'claimBackupNote', settings.claimBackupNote)}
+          ${settingTextarea('特别注意', 'claimNote', settings.claimNote, '支持 {account} 动态替换公众号名称')}
+          ${settingInput('长海报眉题', 'claimPosterTitle', settings.claimPosterTitle)}
+          ${settingTextarea('长海报弹层提示', 'claimPosterHint', settings.claimPosterHint)}
+        </div>
+
+        <div class="widget-copy-section">
+          <div class="settings-section-title"><b>03</b><div><h3>领取人群与操作文案</h3><p>专区底部的人群清单、欢迎语和海报按钮文字</p></div></div>
+          <div class="form-grid two">
+            ${settingInput('人群区眉题', 'claimAudienceEyebrow', settings.claimAudienceEyebrow, '例如：同频伙伴 · 欢迎领取')}
+            ${settingInput('人群区标题', 'claimAudienceTitle', settings.claimAudienceTitle, '例如：欢迎以下人群领取')}
+          </div>
+          <label class="admin-field">
+            <span>领取人群清单</span>
+            <textarea name="claimAudience" rows="7">${escapeHtml((settings.claimAudience || []).join('\n'))}</textarea>
+            <small>每行一项，最多 10 项；前台会自动添加勾选图标</small>
+          </label>
+          <div class="form-grid two">
+            ${settingInput('底部寄语', 'claimFooterNote', settings.claimFooterNote)}
+            ${settingInput('底部欢迎语', 'claimFooterBrand', settings.claimFooterBrand, '支持 {account} 动态替换公众号名称')}
+            ${settingInput('查看海报按钮', 'claimPosterOpen', settings.claimPosterOpen, '例如：查看完整领取海报')}
+            ${settingInput('保存海报按钮', 'claimPosterDownload', settings.claimPosterDownload, '例如：保存领取海报')}
+          </div>
+        </div>
+
+        <div class="settings-form-actions">
+          <button class="primary-button" type="submit"><span class="button-label">保存资料领取设置</span><span class="button-loading" hidden>正在保存...</span></button>
         </div>
       </form>
     `;
@@ -2033,6 +2170,12 @@ function settingsAside(tab) {
       text: '浮标固定在页面右侧，不影响正文阅读。二维码和管理员标识建议使用清晰正方形图片，上传后点击保存即可推送前台。',
       tips: ['二维码支持 JPG、PNG、WEBP', '管理员图片为空时显示名称首字', '关闭开关可完全隐藏浮标']
     },
+    claim: {
+      kicker: 'RESOURCE CLAIM',
+      title: '把免费资料变成可持续的访客入口',
+      text: '领取专区与顶部导航、页脚入口同步更新。二维码、头像和长海报上传后立即同步前台，文本保存后通过实时连接推送。',
+      tips: ['长海报只在访客主动查看时加载', '公众号名称支持 {account} 动态引用', '关闭开关可隐藏所有领取入口']
+    },
     download: {
       kicker: 'DOWNLOAD RULES',
       title: '在获取线索与下载体验之间取平衡',
@@ -2094,6 +2237,9 @@ function bindSettingsForm(tab) {
   if (tab === 'widget') {
     bindWidgetImageEditor(form);
   }
+  if (tab === 'claim') {
+    bindClaimImageEditor(form);
+  }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -2116,6 +2262,27 @@ function bindSettingsForm(tab) {
           input.value
         ])
       );
+    } else if (tab === 'claim') {
+      [
+        'claimBrandLine', 'claimEyebrow', 'claimTitle', 'claimSubtitle', 'claimBadge',
+        'claimResourcesIndex', 'claimResourcesTitle', 'claimSplitEyebrow', 'claimSplitTitleOne', 'claimSplitTextOne',
+        'claimSplitTitleTwo', 'claimSplitTextTwo', 'claimMethodEyebrow', 'claimMethodTitle',
+        'claimMethodDescription', 'claimQrHint', 'claimAccountLabel', 'claimAccountName',
+        'claimAccountHint', 'claimCopyAccount', 'claimBackupNote', 'claimNote',
+        'claimAudienceEyebrow', 'claimAudienceTitle', 'claimFooterNote', 'claimFooterBrand',
+        'claimPosterOpen', 'claimPosterTitle', 'claimPosterHint', 'claimPosterDownload'
+      ].forEach((name) => {
+        payload[name] = form.elements[name].value.trim();
+      });
+      payload.claimEnabled = form.elements.claimEnabled.checked;
+      payload.claimQrUrl = form.elements.claimQrUrl.value;
+      payload.claimAvatarUrl = form.elements.claimAvatarUrl.value;
+      payload.claimPosterUrl = form.elements.claimPosterUrl.value;
+      payload.claimPosterPreviewUrl = form.elements.claimPosterPreviewUrl.value;
+      payload.claimResources = form.elements.claimResources.value
+        .split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+      payload.claimAudience = form.elements.claimAudience.value
+        .split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
     } else if (tab === 'widget') {
       [
         'floatingContactLabel', 'floatingContactTitle', 'floatingContactDescription',
@@ -2208,6 +2375,92 @@ function bindWidgetImageEditor(form) {
     button.addEventListener('click', async () => {
       const type = button.dataset.removeWidgetImage;
       const config = imageConfig[type];
+      if (!config) return;
+      try {
+        await adminApi('/api/admin/settings', {
+          method: 'PATCH',
+          body: { [config.field]: '' }
+        });
+        state.settings = { ...state.settings, [config.field]: '' };
+        form.elements[config.field].value = '';
+        config.preview.src = config.fallback;
+        adminToast(`${config.label}已清除，前台已同步`, 'success');
+      } catch (error) {
+        adminToast(error.message || '清除失败', 'error');
+      }
+    });
+  });
+}
+
+function bindClaimImageEditor(form) {
+  const imageConfig = {
+    qr: {
+      input: byId('claimQrInput'),
+      preview: byId('claimQrPreview'),
+      field: 'claimQrUrl',
+      fallback: appPath('/assets/contact-qr-placeholder.svg'),
+      label: '领取二维码'
+    },
+    avatar: {
+      input: byId('claimAvatarInput'),
+      preview: byId('claimAvatarPreview'),
+      field: 'claimAvatarUrl',
+      fallback: appPath('/assets/admin-emblem.svg'),
+      label: '账号头像'
+    },
+    poster: {
+      input: byId('claimPosterInput'),
+      preview: byId('claimPosterPreview'),
+      field: 'claimPosterUrl',
+      previewField: 'claimPosterPreviewUrl',
+      fallback: appPath('/assets/favicon.svg'),
+      label: '资料领取长海报'
+    }
+  };
+
+  for (const config of Object.values(imageConfig)) {
+    if (!config.input) continue;
+    config.input.addEventListener('change', async () => {
+      const file = config.input.files?.[0];
+      if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        adminToast('仅支持 JPG、PNG 或 WEBP 图片', 'error');
+        config.input.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        adminToast('图片不能超过 5MB', 'error');
+        config.input.value = '';
+        return;
+      }
+      const data = new FormData();
+      data.append('file', file);
+      adminToast(`正在上传${config.label}...`);
+      try {
+        const upload = await adminApi('/api/admin/upload/widget-image', { method: 'POST', body: data });
+        const update = { [config.field]: upload.data.url };
+        if (config.previewField) update[config.previewField] = upload.data.url;
+        await adminApi('/api/admin/settings', {
+          method: 'PATCH',
+          body: update
+        });
+        state.settings = { ...state.settings, ...update };
+        Object.entries(update).forEach(([field, value]) => {
+          form.elements[field].value = value;
+        });
+        config.preview.src = appPath(upload.data.url);
+        adminToast(`${config.label}已更新，前台已同步`, 'success');
+      } catch (error) {
+        adminToast(error.message || `${config.label}上传失败`, 'error');
+      } finally {
+        config.input.value = '';
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-remove-claim-image]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const config = imageConfig[button.dataset.removeClaimImage];
       if (!config) return;
       try {
         await adminApi('/api/admin/settings', {

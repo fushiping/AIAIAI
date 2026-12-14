@@ -116,6 +116,11 @@ function requireSuper(req, res, next) {
   return next(new ApiError(403, 'SUPER_ADMIN_REQUIRED', '仅总管理员可管理账号'));
 }
 
+function cleanLineList(value, maxItems, maxLength) {
+  const items = Array.isArray(value) ? value : String(value ?? '').split(/\r?\n/);
+  return items.map((item) => cleanString(item, maxLength)).filter(Boolean).slice(0, maxItems);
+}
+
 function normalizeProjectBody(body, existing = null) {
   const name = cleanString(body.name ?? existing?.name, 100);
   const slogan = cleanString(body.slogan ?? existing?.slogan, 240);
@@ -588,7 +593,7 @@ router.post(
 );
 
 router.post('/upload/widget-image', requirePermission('settings'), coverUpload.single('file'), (req, res, next) => {
-  if (!req.file) return next(new ApiError(422, 'FILE_REQUIRED', '请选择二维码或管理员标识图片'));
+  if (!req.file) return next(new ApiError(422, 'FILE_REQUIRED', '请选择图片文件'));
   const storageKey = coverStorageKey(req.file);
   res.status(201).json({
     success: true,
@@ -947,7 +952,14 @@ router.patch('/settings', requirePermission('settings'), (req, res, next) => {
     'contactHours', 'contactNotice', 'footerCopyright', 'icpNumber',
     'floatingContactLabel', 'floatingContactTitle', 'floatingContactDescription',
     'floatingContactEyebrow', 'floatingContactAdminName', 'floatingContactAdminTitle',
-    'floatingContactBadge', 'floatingContactQrHint', 'floatingContactNote'
+    'floatingContactBadge', 'floatingContactQrHint', 'floatingContactNote',
+    'claimBrandLine', 'claimEyebrow', 'claimTitle', 'claimSubtitle', 'claimBadge',
+    'claimResourcesIndex', 'claimResourcesTitle', 'claimSplitEyebrow', 'claimSplitTitleOne', 'claimSplitTextOne',
+    'claimSplitTitleTwo', 'claimSplitTextTwo', 'claimMethodEyebrow', 'claimMethodTitle',
+    'claimMethodDescription', 'claimQrHint', 'claimAccountLabel', 'claimAccountName',
+    'claimAccountHint', 'claimCopyAccount', 'claimBackupNote', 'claimNote',
+    'claimAudienceEyebrow', 'claimAudienceTitle', 'claimFooterNote', 'claimFooterBrand',
+    'claimPosterOpen', 'claimPosterTitle', 'claimPosterHint', 'claimPosterDownload'
   ];
   for (const field of stringFields) {
     if (input[field] !== undefined) nextSettings[field] = cleanString(input[field], field === 'heroTitle' ? 200 : 1000);
@@ -957,6 +969,12 @@ router.patch('/settings', requirePermission('settings'), (req, res, next) => {
   }
   if (input.heroHighlights !== undefined) {
     nextSettings.heroHighlights = cleanStringList(input.heroHighlights, 6, 40);
+  }
+  if (input.claimResources !== undefined) {
+    nextSettings.claimResources = cleanLineList(input.claimResources, 8, 120);
+  }
+  if (input.claimAudience !== undefined) {
+    nextSettings.claimAudience = cleanLineList(input.claimAudience, 10, 120);
   }
   if (input.trustPoints !== undefined) {
     if (!Array.isArray(input.trustPoints) || input.trustPoints.length > 6) {
@@ -1004,6 +1022,9 @@ router.patch('/settings', requirePermission('settings'), (req, res, next) => {
   if (input.floatingContactEnabled !== undefined) {
     nextSettings.floatingContactEnabled = Boolean(input.floatingContactEnabled);
   }
+  if (input.claimEnabled !== undefined) {
+    nextSettings.claimEnabled = Boolean(input.claimEnabled);
+  }
   if (input.floatingContactQrUrl !== undefined) {
     const url = cleanString(input.floatingContactQrUrl, 500);
     if (url && (!url.startsWith('/') || url.startsWith('//'))) {
@@ -1017,6 +1038,14 @@ router.patch('/settings', requirePermission('settings'), (req, res, next) => {
       return next(new ApiError(422, 'INVALID_ADMIN_IMAGE_URL', '管理员标识图片地址格式不正确'));
     }
     nextSettings.floatingContactAdminImageUrl = url;
+  }
+  for (const field of ['claimQrUrl', 'claimAvatarUrl', 'claimPosterUrl', 'claimPosterPreviewUrl']) {
+    if (input[field] === undefined) continue;
+    const url = cleanString(input[field], 500);
+    if (url && (!url.startsWith('/') || url.startsWith('//'))) {
+      return next(new ApiError(422, 'INVALID_CLAIM_IMAGE_URL', '资料领取图片地址格式不正确'));
+    }
+    nextSettings[field] = url;
   }
   if (input.uiText !== undefined) {
     if (!input.uiText || typeof input.uiText !== 'object' || Array.isArray(input.uiText)) {
