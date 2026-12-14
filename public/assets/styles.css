@@ -8255,6 +8255,14 @@ main,
   }
 }
 
+/* Keep off-screen sections measurable so anchor navigation cannot drift when content renders. */
+.owner-section,
+.projects-section,
+.trust-section,
+.contact-section {
+  content-visibility: visible;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

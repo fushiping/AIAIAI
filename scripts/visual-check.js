@@ -316,15 +316,20 @@ try {
   await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'public-mobile.png') });
   await mobile.page.locator('#mobileMenuButton').click();
   await mobile.page.screenshot({ path: path.join(OUTPUT_DIR, 'public-mobile-menu.png') });
-  if (!await mobile.page.locator('#mobileNav a[data-claim-nav]').isVisible()) {
+  const mobileClaimLink = mobile.page.locator('#mobileNav a[data-claim-nav]');
+  if (!await mobileClaimLink.isVisible()) {
     throw new Error('移动端导航未显示资料领取入口');
   }
-  await mobile.page.locator('#mobileMenuButton').click();
-  await mobile.page.locator('#claim').scrollIntoViewIfNeeded();
+  await mobileClaimLink.click();
   await mobile.page.waitForFunction(() => {
     const image = document.querySelector('#claimQrImage');
-    return image?.naturalWidth > 0 && image?.naturalHeight > 0;
+    const top = document.querySelector('#claim')?.getBoundingClientRect().top ?? -1;
+    return image?.naturalWidth > 0 && image?.naturalHeight > 0 && top >= 60 && top <= 140;
   }, null, { timeout: 15000 });
+  const mobileClaimTop = await mobile.page.locator('#claim').evaluate((element) => Math.round(element.getBoundingClientRect().top));
+  if (mobileClaimTop < 60 || mobileClaimTop > 140) {
+    throw new Error(`移动端资料领取锚点定位异常：${mobileClaimTop}px`);
+  }
   const mobileClaimOverflow = await mobile.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (mobileClaimOverflow > 1) throw new Error(`资料领取移动布局出现横向溢出：${mobileClaimOverflow}px`);
   await mobile.page.locator('#claim').screenshot({ path: path.join(OUTPUT_DIR, 'public-mobile-claim.png') });
