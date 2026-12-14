@@ -1039,7 +1039,7 @@ router.patch('/settings', requirePermission('settings'), (req, res, next) => {
     }
     nextSettings.floatingContactAdminImageUrl = url;
   }
-  for (const field of ['claimQrUrl', 'claimAvatarUrl', 'claimPosterUrl', 'claimPosterPreviewUrl']) {
+  for (const field of ['claimQrUrl', 'claimAvatarUrl', 'claimPosterUrl', 'claimPosterDownloadUrl', 'claimPosterPreviewUrl']) {
     if (input[field] === undefined) continue;
     const url = cleanString(input[field], 500);
     if (url && (!url.startsWith('/') || url.startsWith('//'))) {

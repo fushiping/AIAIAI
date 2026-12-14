@@ -112,7 +112,8 @@ const defaultSettings = {
   claimPosterDownload: '保存领取海报',
   claimQrUrl: '/assets/claim/qr-fujingheng-display.png',
   claimAvatarUrl: '/assets/claim/avatar-fujingheng.webp',
-  claimPosterUrl: '/assets/claim/poster.png',
+  claimPosterUrl: '/assets/claim/poster-view.webp',
+  claimPosterDownloadUrl: '/assets/claim/poster.png',
   claimPosterPreviewUrl: '/assets/claim/poster-preview.webp',
   uiText: UI_TEXT_DEFAULTS,
   downloadRequireLead: false,
@@ -139,7 +140,8 @@ const LEGACY_SETTINGS_MIGRATIONS = {
 // 仅替换仍在使用初始示例素材的站点，不覆盖管理员自行上传的图片。
 const LEGACY_CLAIM_ASSET_MIGRATIONS = {
   claimQrUrl: ['/assets/claim/qr-fujingheng.png', '/assets/claim/qr-fujingheng-display.png'],
-  claimAvatarUrl: ['/assets/claim/avatar-fujingheng.jpg', '/assets/claim/avatar-fujingheng.webp']
+  claimAvatarUrl: ['/assets/claim/avatar-fujingheng.jpg', '/assets/claim/avatar-fujingheng.webp'],
+  claimPosterUrl: ['/assets/claim/poster.png', '/assets/claim/poster-view.webp']
 };
 
 const categories = [

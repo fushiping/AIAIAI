@@ -299,7 +299,7 @@ try {
     scrollable: element.scrollHeight > element.clientHeight,
     imageWidth: element.querySelector('img')?.naturalWidth
   }));
-  if (!posterViewer.scrollable || posterViewer.scrollbarWidth !== 'none' || posterViewer.imageWidth !== 1242) {
+  if (!posterViewer.scrollable || posterViewer.scrollbarWidth !== 'none' || posterViewer.imageWidth !== 720) {
     throw new Error(`资料领取海报查看器异常：${JSON.stringify(posterViewer)}`);
   }
   await desktop.page.waitForTimeout(350);
@@ -430,6 +430,7 @@ try {
   const claimSaveResponse = await claimSaveResponsePromise;
   if (!claimSaveResponse.ok()) throw new Error(`资料领取后台保存失败：${claimSaveResponse.status()}`);
   const originalClaimPoster = settingsPayload.data.claimPosterUrl;
+  const originalClaimPosterDownload = settingsPayload.data.claimPosterDownloadUrl;
   const originalClaimPosterPreview = settingsPayload.data.claimPosterPreviewUrl;
   let uploadedClaimPosterUrl = '';
   try {
@@ -447,13 +448,15 @@ try {
     const uploadedSettings = (await claimPosterPatch.json()).data;
     uploadedClaimPosterUrl = uploadedSettings.claimPosterUrl;
     if (!uploadedClaimPosterUrl.startsWith('/media/covers/')
-      || uploadedSettings.claimPosterPreviewUrl !== uploadedClaimPosterUrl) {
+      || uploadedSettings.claimPosterPreviewUrl !== uploadedClaimPosterUrl
+      || uploadedSettings.claimPosterDownloadUrl !== uploadedClaimPosterUrl) {
       throw new Error(`资料领取长海报未同步写入缩略图地址：${uploadedClaimPosterUrl}`);
     }
   } finally {
     await admin.context.request.patch(`${BASE_URL}/api/admin/settings`, {
       data: {
         claimPosterUrl: originalClaimPoster,
+        claimPosterDownloadUrl: originalClaimPosterDownload,
         claimPosterPreviewUrl: originalClaimPosterPreview
       }
     });

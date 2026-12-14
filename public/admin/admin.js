@@ -1852,6 +1852,7 @@ function settingsTabContent(tab) {
           <div class="widget-image-card">
             <div class="widget-image-card-head"><div><strong>资料领取长海报</strong><small>点击“查看完整领取海报”后按需加载，支持 JPG / PNG / WEBP</small></div><span>POSTER</span></div>
             <input type="hidden" name="claimPosterUrl" id="claimPosterUrl" value="${escapeHtml(settings.claimPosterUrl || '')}">
+            <input type="hidden" name="claimPosterDownloadUrl" id="claimPosterDownloadUrl" value="${escapeHtml(settings.claimPosterDownloadUrl || settings.claimPosterUrl || '')}">
             <input type="hidden" name="claimPosterPreviewUrl" id="claimPosterPreviewUrl" value="${escapeHtml(settings.claimPosterPreviewUrl || settings.claimPosterUrl || '')}">
             <div class="widget-image-preview poster">
               <img id="claimPosterPreview" src="${escapeHtml(appPath(settings.claimPosterPreviewUrl || settings.claimPosterUrl || '/assets/favicon.svg'))}" alt="资料领取长海报预览">
@@ -2278,6 +2279,7 @@ function bindSettingsForm(tab) {
       payload.claimQrUrl = form.elements.claimQrUrl.value;
       payload.claimAvatarUrl = form.elements.claimAvatarUrl.value;
       payload.claimPosterUrl = form.elements.claimPosterUrl.value;
+      payload.claimPosterDownloadUrl = form.elements.claimPosterDownloadUrl.value;
       payload.claimPosterPreviewUrl = form.elements.claimPosterPreviewUrl.value;
       payload.claimResources = form.elements.claimResources.value
         .split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
@@ -2413,6 +2415,7 @@ function bindClaimImageEditor(form) {
       preview: byId('claimPosterPreview'),
       field: 'claimPosterUrl',
       previewField: 'claimPosterPreviewUrl',
+      downloadField: 'claimPosterDownloadUrl',
       fallback: appPath('/assets/favicon.svg'),
       label: '资料领取长海报'
     }
@@ -2440,6 +2443,7 @@ function bindClaimImageEditor(form) {
         const upload = await adminApi('/api/admin/upload/widget-image', { method: 'POST', body: data });
         const update = { [config.field]: upload.data.url };
         if (config.previewField) update[config.previewField] = upload.data.url;
+        if (config.downloadField) update[config.downloadField] = upload.data.url;
         await adminApi('/api/admin/settings', {
           method: 'PATCH',
           body: update

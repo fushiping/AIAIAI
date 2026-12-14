@@ -303,12 +303,13 @@ data: {"reason":"settings-updated","at":"2026-10-31T13:00:00.000Z"}
   "claimAudience": ["有自己的见解和独立思考的人"],
   "claimQrUrl": "/assets/claim/qr-fujingheng-display.png",
   "claimAvatarUrl": "/assets/claim/avatar-fujingheng.webp",
-  "claimPosterUrl": "/assets/claim/poster.png",
+  "claimPosterUrl": "/assets/claim/poster-view.webp",
+  "claimPosterDownloadUrl": "/assets/claim/poster.png",
   "claimPosterPreviewUrl": "/assets/claim/poster-preview.webp"
 }
 ```
 
-`claimResources` 最多 8 项、`claimAudience` 最多 10 项；部分领取提示支持 `{account}` 动态变量，会替换为 `claimAccountName`。`claimPosterPreviewUrl` 只用于领取专区内的轻量缩略图，`claimPosterUrl` 仅在访客主动打开完整海报或点击保存时加载。图片字段只接受站内根路径，替换图片可通过 `/api/admin/upload/widget-image` 上传后写入对应字段。
+`claimResources` 最多 8 项、`claimAudience` 最多 10 项；部分领取提示支持 `{account}` 动态变量，会替换为 `claimAccountName`。`claimPosterPreviewUrl` 只用于领取专区内的轻量缩略图，`claimPosterUrl` 是访客主动打开海报时加载的查看版，`claimPosterDownloadUrl` 是点击保存时下载的原图。图片字段只接受站内根路径，替换图片可通过 `/api/admin/upload/widget-image` 上传后同步写入这三个字段。
 
 ### 全站公共文字
 

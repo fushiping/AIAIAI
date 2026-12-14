@@ -506,6 +506,7 @@ function renderClaim() {
   }
 
   const posterUrl = safeLocalAsset(settings.claimPosterUrl);
+  const posterDownloadUrl = safeLocalAsset(settings.claimPosterDownloadUrl) || posterUrl;
   document.querySelectorAll('[data-claim-poster-action]').forEach((element) => {
     element.hidden = !posterUrl;
   });
@@ -525,12 +526,12 @@ function renderClaim() {
     if (posterDialog?.open) posterDialog.close();
     return;
   }
-  const extensionMatch = posterUrl.match(/\.([a-z0-9]+)(?:[?#]|$)/i);
+  const extensionMatch = posterDownloadUrl.match(/\.([a-z0-9]+)(?:[?#]|$)/i);
   const extension = ['png', 'jpg', 'jpeg', 'webp'].includes(String(extensionMatch?.[1] || '').toLowerCase())
     ? extensionMatch[1].toLowerCase()
     : 'png';
   document.querySelectorAll('[data-claim-download]').forEach((link) => {
-    link.href = posterUrl;
+    link.href = posterDownloadUrl;
     link.setAttribute('download', `傅先生AI项目VIP-视频同款资料领取.${extension}`);
   });
   const posterImage = byId('claimPosterImage');
